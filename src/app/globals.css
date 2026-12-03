@@ -71,3 +71,5 @@
 }
 .btn:active { transform: scale(.98); }
 @media (prefers-reduced-motion: reduce) { .btn::before { transition: none; } }
+
+@keyframes fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }

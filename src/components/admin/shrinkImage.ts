@@ -1,5 +1,5 @@
 // Phone photos are often 3–8 MB (or HEIC); Vercel caps a request at 4.5 MB, so resize in the browser first.
-const MAX_SIDE = 2000;
+const MAX_SIDE = 2560;
 const KEEP_AS_IS = 1_000_000;
 const SAFE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/avif"];
 
@@ -13,7 +13,7 @@ export async function shrinkImage(file: File): Promise<File> {
     canvas.width = Math.round(bitmap.width * scale);
     canvas.height = Math.round(bitmap.height * scale);
     canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, "image/jpeg", 0.85));
+    const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, "image/jpeg", 0.9));
     return blob ? new File([blob], file.name.replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" }) : file;
   } catch {
     return file; // server still validates type and size

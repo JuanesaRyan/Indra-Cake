@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import type { Prisma } from "@prisma/client";
 import { db } from "./db";
+import { scoreMatch } from "./search";
 
 export const getSettings = cache(() => db.businessSettings.findUniqueOrThrow({ where: { id: 1 } }));
 export const getHomepage = cache(() => db.homepageContent.findUniqueOrThrow({ where: { id: 1 } }));
@@ -18,17 +19,23 @@ const cardInclude = {
 
 export type ProductCardData = Prisma.ProductGetPayload<{ include: typeof cardInclude }>;
 
-export function getProducts(opts: { category?: string; q?: string; featured?: boolean } = {}) {
-  return db.product.findMany({
+export async function getProducts(opts: { category?: string; q?: string; featured?: boolean } = {}) {
+  const products = await db.product.findMany({
     where: {
       isActive: true,
       ...(opts.featured ? { isFeatured: true } : {}),
       ...(opts.category ? { category: { slug: opts.category } } : {}),
-      ...(opts.q ? { OR: [{ name: { contains: opts.q, mode: "insensitive" } }, { shortDescription: { contains: opts.q, mode: "insensitive" } }] } : {}),
     },
     orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
     include: cardInclude,
   });
+  if (!opts.q?.trim()) return products;
+  // shortcut: matching runs in memory over the whole catalog; fine for dozens of products, move to Postgres full-text past a few thousand.
+  return products
+    .map((p) => ({ p, score: scoreMatch(opts.q!, { name: p.name, text: `${p.shortDescription} ${p.description} ${p.category.name}` }) }))
+    .filter((x) => x.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .map((x) => x.p);
 }
 
 export const getProduct = cache((slug: string) =>

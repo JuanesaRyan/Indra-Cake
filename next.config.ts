@@ -5,6 +5,9 @@ const nextConfig: NextConfig = {
   experimental: { serverActions: { bodySizeLimit: "4.5mb" } },
   images: {
     remotePatterns: [{ protocol: "https", hostname: "*.public.blob.vercel-storage.com" }],
+    // One allowed quality: every <Image> (default 75) is served at 90 for crisp zoomed photos.
+    qualities: [90],
+    formats: ["image/avif", "image/webp"],
   },
   turbopack: {
     rules: {

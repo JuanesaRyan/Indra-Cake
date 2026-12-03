@@ -9,7 +9,12 @@ const map = {
   "16.webp": "nastar-pineapple-jam.jpg", "18.webp": "salju-jar.jpg", "19.webp": "jars-salju-nastar.jpg",
 };
 for (const [from, to] of Object.entries(map)) {
-  await sharp(`${src}/${from}`).rotate().resize({ width: 1600, withoutEnlargement: true }).jpeg({ quality: 82, mozjpeg: true }).toFile(`public/images/${to}`);
+  // Sources are only 600–1080 px wide: upscale to a 2000 px long side with Lanczos and a light sharpen so zoomed views stay crisp.
+  await sharp(`${src}/${from}`).rotate()
+    .resize({ width: 2000, height: 2000, fit: "inside", kernel: "lanczos3" })
+    .sharpen({ sigma: 0.6, m1: 0.5, m2: 1.5 })
+    .jpeg({ quality: 90, mozjpeg: true, chromaSubsampling: "4:4:4" })
+    .toFile(`public/images/${to}`);
 }
 // Logo: brown artwork on black -> brown on transparent (alpha from luminance).
 const { data, info } = await sharp(`${src}/17.webp`).ensureAlpha().raw().toBuffer({ resolveWithObject: true });

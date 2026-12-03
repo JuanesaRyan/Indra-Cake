@@ -8,6 +8,7 @@ import { LapisRule } from "@/components/site/LapisRule";
 import { Reveal } from "@/components/site/Reveal";
 import { SplitText } from "@/components/site/SplitText";
 import { ImageReveal } from "@/components/site/ImageReveal";
+import { GalleryMarquee } from "@/components/site/GalleryMarquee";
 
 export default async function HomePage() {
   const [home, s, categories, featured, gallery, testimonials, articles] = await Promise.all([
@@ -132,13 +133,7 @@ export default async function HomePage() {
             <SplitText className="text-4xl md:text-6xl" text="Dari dapur kami" />
             <Link href="/gallery" className="hit text-sm font-semibold link-under">Buka galeri</Link>
           </div>
-          <div className="mt-12 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-4 md:px-10 [scrollbar-width:thin]">
-            {gallery.slice(0, 8).map((g, i) => (
-              <figure key={g.id} className={`relative shrink-0 snap-start overflow-hidden bg-cream ${i % 3 === 0 ? "aspect-[3/4] w-[72vw] sm:w-[22rem]" : "aspect-square w-[60vw] sm:w-[18rem] self-end"}`}>
-                <Image src={g.url} alt={g.alt} fill sizes="(min-width:640px) 22rem, 72vw" className="object-cover" />
-              </figure>
-            ))}
-          </div>
+          <div className="mt-12"><GalleryMarquee images={gallery.slice(0, 10).map(({ id, url, alt }) => ({ id, url, alt }))} /></div>
         </section>
       )}
 

@@ -1,4 +1,4 @@
-// Narrates the demo in Indonesian (Microsoft id-ID-GadisNeural via edge-tts), fits each line inside its
+// Narrates the demo in English with the local Kokoro voice bf_emma (British), fits each line inside its
 // scene, ducks the music under the voice, and remuxes the finished videos without re-rendering the picture.
 // Usage: node narration.mjs <a|b> <video.mp4>
 import { execFileSync } from "node:child_process";
@@ -7,31 +7,33 @@ import path from "node:path";
 import ffmpeg from "ffmpeg-static";
 
 const [v, video] = process.argv.slice(2);
-const VOICE = "id-ID-GadisNeural";
-const EDGE = path.resolve(".venv/Scripts/edge-tts.exe");
+import os from "node:os";
+const VOICE = "bf_emma";
+const PY = path.join(os.homedir(), ".cache/demo-voice/.venv/Scripts/python.exe");
+const TTS = path.resolve("tts.py");
 const OUT = path.resolve(`../video/voice-${v}`);
 mkdirSync(OUT, { recursive: true });
 
 // [start second, latest end second, line]. Each line is spoken inside its scene.
 const SCRIPT = {
   a: [
-    [0.9, 6.6, "Indra Cake. Kue tradisional dengan sentuhan premium."],
-    [7.6, 16.6, "Sejak halaman pertama, Indra Cake tampil hangat dan elegan, dengan foto kue yang menggugah."],
-    [17.6, 31.4, "Di halaman koleksi, semua produk, ukuran, dan harga terlihat di satu tempat, lengkap dengan harga coret dan pencarian yang mudah."],
-    [32.6, 41.6, "Di halaman produk, foto bisa digeser, dan setiap ukuran menampilkan harganya."],
-    [42.6, 52.2, "Pesan beberapa produk sekaligus, pilih tanggal dan pengiriman, lalu kirim dalam satu pesan WhatsApp."],
-    [53.0, 66.6, "Di balik layar, pemilik mengelola produk, harga, pre-order, uang muka, galeri, dan konten situs sendiri, tanpa menyentuh kode."],
-    [67.6, 77.6, "Kenali cerita Indra Cake, lihat galerinya, dan temukan kami di Sidoarjo. Melayani Sidoarjo dan Surabaya."],
-    [78.5, 85.4, "Indra Cake. Cita rasa tradisi, penuh keanggunan."],
+    [0.9, 6.6, "Indra Cake. Traditional cakes and cookies, with a touch of luxury."],
+    [7.6, 16.6, "From the very first page, the website feels warm and elegant, led by beautiful photography."],
+    [17.6, 31.4, "The collection brings every product, size and price together in one place, with clear strike-through pricing and effortless search."],
+    [32.6, 41.6, "Each product page lets you swipe through the photos, and shows the price of every size."],
+    [42.6, 52.2, "Order several treats at once. Choose your date and delivery, then send everything in a single WhatsApp message."],
+    [53.0, 66.6, "Behind the scenes, the owner manages products, prices, pre-orders, deposits, the gallery and the homepage, without touching a line of code."],
+    [67.6, 77.6, "Discover the story, explore the gallery, and find us in Sidoarjo, serving Sidoarjo and Surabaya."],
+    [78.5, 85.4, "Indra Cake. A taste of tradition, crafted with elegance."],
   ],
   b: [
-    [0.3, 4.6, "Indra Cake. Kue tradisional premium."],
-    [4.9, 10.3, "Tampil elegan, nyaman di ponsel."],
-    [10.8, 16.3, "Semua harga terlihat jelas, lengkap dengan harga coret."],
-    [16.8, 21.3, "Pilih ukuran dan kemasan favorit Anda."],
-    [21.8, 29.8, "Masukkan beberapa produk ke daftar, lalu kirim sekaligus lewat WhatsApp."],
-    [30.3, 35.0, "Semua dikelola sendiri dari dasbor."],
-    [35.6, 40.4, "Indra Cake. Pesan favorit Anda sekarang."],
+    [0.3, 4.6, "Indra Cake. Premium traditional cakes."],
+    [4.9, 10.3, "Elegant, and made for your phone."],
+    [10.8, 16.3, "Every price is clear, with strike-through pricing."],
+    [16.8, 21.3, "Choose your favourite size and packaging."],
+    [21.8, 29.8, "Add several treats to your list, and send them all at once on WhatsApp."],
+    [30.3, 35.0, "All managed from one simple dashboard."],
+    [35.6, 40.4, "Indra Cake. A taste of tradition."],
   ],
 }[v];
 
@@ -45,17 +47,17 @@ const duration = (file) => {
 const clips = [];
 for (const [i, [start, end, text]] of SCRIPT.entries()) {
   const slot = end - start;
-  let rate = -6; // a touch slower than default reads as calmer
+  let speed = 0.82; // unhurried, a touch slower than default reads as calmer
   let file, d;
   for (;;) {
-    file = `${OUT}/line${i}.mp3`;
-    execFileSync(EDGE, ["--voice", VOICE, `--rate=${rate >= 0 ? "+" : ""}${rate}%`, "--pitch=-2Hz", "--text", text, "--write-media", file]);
+    file = `${OUT}/line${i}.wav`;
+    execFileSync(PY, [TTS, text, VOICE, String(speed), file]);
     d = duration(file);
-    if (d <= slot || rate >= 10) break;
-    rate += 4; // speak a little faster until the line fits its scene
+    if (d <= slot || speed >= 1.06) break;
+    speed = Math.round((speed + 0.04) * 100) / 100; // speak a little faster until the line fits its scene
   }
   if (d > slot + 0.5) throw new Error(`line ${i} is ${d.toFixed(2)}s, slot ${slot.toFixed(2)}s`);
-  console.log(`line ${i}: ${d.toFixed(2)}s in ${slot.toFixed(2)}s slot (rate ${rate}%)`);
+  console.log(`line ${i}: ${d.toFixed(2)}s in ${slot.toFixed(2)}s slot (speed ${speed})`);
   clips.push({ file, start });
 }
 

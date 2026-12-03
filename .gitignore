@@ -44,3 +44,7 @@ next-env.d.ts
 /public/uploads
 !.env.example
 /.claude
+
+.vercel
+.env*
+/ADMIN-LOGIN.txt

@@ -28,7 +28,7 @@ npm run db:seed             # isi data awal + akun pemilik dari ADMIN_EMAIL/ADMI
 npm run dev                 # http://localhost:3000, admin di /admin
 ```
 
-Tidak punya PostgreSQL lokal? Jalankan `npx prisma dev -d`, salin URL `postgres://…` yang muncul ke `DATABASE_URL` dan `DIRECT_URL`,
+Tidak punya PostgreSQL lokal? Jalankan `npx prisma dev -d`, salin URL `postgres://…` yang muncul ke `DATABASE_URL`,
 lalu tambahkan `&connection_limit=1&pgbouncer=true` di akhir `DATABASE_URL`.
 
 Perintah lain:
@@ -43,20 +43,15 @@ npm run build     # build produksi
 
 1. Buat database PostgreSQL terkelola (mis. Neon, Supabase, atau Prisma Postgres lewat Vercel Marketplace).
 2. Impor repo ini di Vercel. Framework terdeteksi otomatis sebagai Next.js.
-3. Isi Environment Variables di Vercel: `DATABASE_URL`, `DIRECT_URL`, `AUTH_SECRET`, `NEXT_PUBLIC_SITE_URL`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`.
-4. Jalankan migrasi dan seed sekali ke database produksi dari komputer Anda:
-   ```bash
-   DATABASE_URL="…" DIRECT_URL="…" ADMIN_EMAIL="…" ADMIN_PASSWORD="…" npm run db:deploy
-   DATABASE_URL="…" DIRECT_URL="…" ADMIN_EMAIL="…" ADMIN_PASSWORD="…" npm run db:seed
-   ```
-   Untuk setiap perubahan skema berikutnya, jalankan lagi `npm run db:deploy` sebelum atau sesudah deploy.
-5. Deploy. Masuk ke `/admin` dengan akun pemilik, lalu ganti kata sandi di **Pengaturan**.
+3. Isi Environment Variables di Vercel: `DATABASE_URL` (otomatis bila database dibuat lewat tab Storage), `AUTH_SECRET`, `NEXT_PUBLIC_SITE_URL`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, dan `CLOUDINARY_*`.
+4. Deploy. Script `vercel-build` otomatis menjalankan `prisma migrate deploy` dan seed (aman diulang: data yang sudah ada tidak ditimpa, akun admin hanya dibuat bila belum ada).
+5. Masuk ke `/admin` dengan akun pemilik, lalu ganti kata sandi di **Pengaturan**.
 
 ## Integrasi yang butuh kredensial pemilik
 
 | Layanan | Variabel | Tanpa kredensial |
 | --- | --- | --- |
-| PostgreSQL | `DATABASE_URL`, `DIRECT_URL` | Situs tidak bisa berjalan |
+| PostgreSQL | `DATABASE_URL` | Situs tidak bisa berjalan |
 | Cloudinary (unggah gambar) | `CLOUDINARY_*` | Unggahan disimpan di `/public/uploads` saat lokal; di Vercel unggahan ditolak dengan pesan yang jelas. Gambar tetap bisa diisi lewat URL. |
 | Domain | `NEXT_PUBLIC_SITE_URL` | Canonical dan sitemap memakai `http://localhost:3000` |
 

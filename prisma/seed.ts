@@ -2,6 +2,7 @@
  * Seeds real business data supplied by the owner (prices, contact, address).
  * Anything marked [LENGKAPI] is an editable placeholder, not a business fact.
  * The admin account comes from ADMIN_EMAIL / ADMIN_PASSWORD — never hardcoded.
+ * Safe to run on every deploy: existing rows are never overwritten.
  */
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
@@ -11,12 +12,17 @@ const db = new PrismaClient();
 async function main() {
   const email = process.env.ADMIN_EMAIL?.toLowerCase().trim();
   const password = process.env.ADMIN_PASSWORD;
-  if (!email || !password || password.length < 10) throw new Error("Set ADMIN_EMAIL and ADMIN_PASSWORD (min 10 chars) before seeding.");
-  await db.adminUser.upsert({
-    where: { email },
-    update: {},
-    create: { email, name: "Pemilik Indra Cake", role: "OWNER", passwordHash: await bcrypt.hash(password, 12) },
-  });
+  if (email && password) {
+    if (password.length < 10) throw new Error("ADMIN_PASSWORD must be at least 10 characters.");
+    // Only creates the account; an existing account keeps the password changed in the dashboard.
+    await db.adminUser.upsert({
+      where: { email },
+      update: {},
+      create: { email, name: "Pemilik Indra Cake", role: "OWNER", passwordHash: await bcrypt.hash(password, 12) },
+    });
+  } else if ((await db.adminUser.count()) === 0) {
+    console.warn("No admin account yet: set ADMIN_EMAIL and ADMIN_PASSWORD, then redeploy or run npm run db:seed.");
+  }
 
   await db.businessSettings.upsert({
     where: { id: 1 },

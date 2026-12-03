@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { addDays, buildOrderListMessage, formatDateId, orderTotal, validatePoDate, whatsappLink, type PoWindow } from "@/lib/po";
+import { addDays, buildOrderListMessage, formatDateId, orderTotal, strikePrice, validatePoDate, whatsappLink, type PoWindow } from "@/lib/po";
 import { EASE_OUT_EXPO } from "../motion";
 import { Price } from "../Price";
 import { orderList, useOrderList } from "./useOrderList";
@@ -84,7 +84,7 @@ export function OrderDrawer({ strikePercent, whatsappNumber, window: poWindow, r
                               <span className="w-8 text-center text-sm tabular-nums" aria-live="polite">{item.quantity}</span>
                               <button type="button" className="grid size-9 place-items-center" aria-label={`Tambah ${item.productName}`} onClick={() => orderList.setQuantity(item.key, item.quantity + 1)}>+</button>
                             </div>
-                            <Price value={item.unitPrice * item.quantity} strikePercent={strikePercent} className="justify-end text-sm font-semibold [&_s]:text-[0.85em]" />
+                            <Price value={item.unitPrice} quantity={item.quantity} strikePercent={strikePercent} className="justify-end text-sm font-semibold [&_s]:text-[0.85em]" />
                           </div>
                           <button type="button" onClick={() => orderList.remove(item.key)} className="hit mt-2 text-xs text-red-800 underline-offset-4 hover:underline">Hapus</button>
                         </div>
@@ -126,7 +126,7 @@ export function OrderDrawer({ strikePercent, whatsappNumber, window: poWindow, r
               <footer className="ios-toolbar-pad border-t border-line bg-ivory px-5 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
                 <div className="flex items-end justify-between gap-4">
                   <span className="text-sm text-umber">Estimasi total</span>
-                  <span aria-live="polite"><Price value={total} strikePercent={strikePercent} className="justify-end font-display text-4xl" /></span>
+                  <span aria-live="polite"><Price value={total} strikePercent={strikePercent} strike={strikePercent ? items.reduce((n, i) => n + (strikePrice(i.unitPrice, strikePercent) ?? i.unitPrice) * i.quantity, 0) : null} className="justify-end font-display text-4xl" /></span>
                 </div>
                 <button type="button" onClick={send} className="btn btn-dark mt-4 w-full">Kirim pesanan via WhatsApp</button>
                 <div className="mt-3 flex items-start justify-between gap-4">

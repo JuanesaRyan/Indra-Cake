@@ -1,8 +1,12 @@
 import { formatRupiah, strikePrice } from "@/lib/po";
 
-/** Real price with the struck-through "normal" price before it; sizes follow the parent's font size. */
-export function Price({ value, strikePercent, className = "" }: { value: number; strikePercent: number; className?: string }) {
-  const strike = strikePrice(value, strikePercent);
+type Props = { value: number; strikePercent: number; quantity?: number; strike?: number | null; className?: string };
+
+/** Unit price × quantity with the struck "normal" price before it; the strike is per unit, so totals add up. Sizes follow the parent's font size. */
+export function Price({ value, strikePercent, quantity = 1, strike: override, className = "" }: Props) {
+  const unitStrike = strikePrice(value, strikePercent);
+  const strike = override !== undefined ? override : unitStrike && unitStrike * quantity;
+  value = value * quantity;
   return (
     <span className={`inline-flex flex-wrap items-baseline gap-x-[0.35em] ${className}`}>
       {strike && (

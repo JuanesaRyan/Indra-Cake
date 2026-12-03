@@ -66,7 +66,7 @@ export function OrderForm({ product, strikePercent }: Props) {
 
       <div className="flex items-end justify-between gap-4 border-t border-line pt-6">
         <span className="text-sm text-umber">Subtotal</span>
-        <Price value={unitPrice * (qty > 0 ? qty : 0)} strikePercent={strikePercent} className="justify-end font-display text-5xl" />
+        <Price value={unitPrice} quantity={qty > 0 ? qty : 0} strikePercent={strikePercent} className="justify-end font-display text-5xl" />
       </div>
       <button className="btn btn-dark w-full">Tambah ke daftar pesanan</button>
       <p className="text-xs leading-relaxed text-umber">Tambahkan beberapa produk, lalu kirim semuanya sekaligus melalui WhatsApp dari daftar pesanan. Tanggal dan cara pengambilan diisi di sana.</p>

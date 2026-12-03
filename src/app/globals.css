@@ -41,6 +41,9 @@
   .link-under { background-image: linear-gradient(currentColor, currentColor); background-size: 0% 1px; background-repeat: no-repeat;
     background-position: 0 100%; transition: background-size .5s var(--ease-soft); }
   .link-under:hover { background-size: 100% 1px; }
+  /* Small text links get a 44px-tall invisible hit area for touch. */
+  .hit { position: relative; }
+  .hit::after { content: ""; position: absolute; inset: -12px -6px; }
 
   /* Layered stripes that echo a cut of lapis legit; used as the brand's structural divider. */
   .lapis-rule { display: grid; gap: 3px; }

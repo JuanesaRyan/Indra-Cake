@@ -51,7 +51,7 @@ export function ImageInput({ label, name, current }: { label: string; name: stri
         <img src={current} alt="" className="h-28 w-auto border border-line object-cover" />
       )}
       <input type="file" name={`${name}File`} accept="image/jpeg,image/png,image/webp,image/avif" className="block text-sm file:mr-3 file:border file:border-cocoa file:bg-transparent file:px-3 file:py-1.5" />
-      <input name={`${name}Url`} defaultValue={current ?? ""} placeholder="atau URL gambar (/images/… atau https://…)" className="field text-sm" />
+      <input name={`${name}Url`} defaultValue={current ?? ""} placeholder="atau URL gambar (/images/… atau https://…)" className="field" />
     </fieldset>
   );
 }

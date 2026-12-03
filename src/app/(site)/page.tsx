@@ -53,7 +53,7 @@ export default async function HomePage() {
         <div className="lg:col-span-6 lg:col-start-7">
           <SplitText className="text-4xl leading-[1.05] md:text-6xl" text={home.introHeading} />
           <Paragraphs text={home.introBody} className="mt-8 max-w-lg text-base text-cocoa/85 md:text-lg" />
-          <Link href="/our-story" className="mt-10 inline-block text-sm font-semibold link-under">Baca cerita kami</Link>
+          <Link href="/our-story" className="hit mt-10 inline-block text-sm font-semibold link-under">Baca cerita kami</Link>
         </div>
       </section>
 
@@ -62,7 +62,7 @@ export default async function HomePage() {
         <div className="container-x">
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <SplitText className="max-w-xl text-4xl leading-[1.05] md:text-6xl" text="Koleksi kami" />
-            <Link href="/collections" className="text-sm font-semibold link-under">Semua produk</Link>
+            <Link href="/collections" className="hit text-sm font-semibold link-under">Semua produk</Link>
           </div>
           <div className={`mt-14 grid gap-5 ${catGrid}`}>
             {categories.map((c, i) => (
@@ -130,7 +130,7 @@ export default async function HomePage() {
         <section className="pb-24 md:pb-36">
           <div className="container-x flex items-end justify-between gap-6">
             <SplitText className="text-4xl md:text-6xl" text="Dari dapur kami" />
-            <Link href="/gallery" className="text-sm font-semibold link-under">Buka galeri</Link>
+            <Link href="/gallery" className="hit text-sm font-semibold link-under">Buka galeri</Link>
           </div>
           <div className="mt-12 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-4 md:px-10 [scrollbar-width:thin]">
             {gallery.slice(0, 8).map((g, i) => (
@@ -155,7 +155,7 @@ export default async function HomePage() {
                 </figure>
               ))}
             </div>
-            <Link href="/testimonials" className="mt-12 inline-block text-sm font-semibold link-under">Semua ulasan</Link>
+            <Link href="/testimonials" className="hit mt-12 inline-block text-sm font-semibold link-under">Semua ulasan</Link>
           </div>
         </section>
       )}
@@ -165,7 +165,7 @@ export default async function HomePage() {
         <section className="container-x py-24 md:py-32">
           <div className="flex items-end justify-between gap-6">
             <SplitText className="text-4xl md:text-6xl" text="Jurnal" />
-            <Link href="/journal" className="text-sm font-semibold link-under">Semua tulisan</Link>
+            <Link href="/journal" className="hit text-sm font-semibold link-under">Semua tulisan</Link>
           </div>
           <div className="mt-12 grid gap-10 md:grid-cols-3">
             {articles.map((a) => (

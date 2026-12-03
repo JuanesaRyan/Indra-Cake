@@ -87,7 +87,7 @@ export function ProductEditor({ categories, action, product }: Props) {
                 <li key={img.url + i} className="border border-line p-2">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={img.url} alt="" className="aspect-[4/5] w-full object-cover" />
-                  <input className="field text-xs" value={img.alt} placeholder="Teks alternatif" onChange={(e) => setImages((l) => l.map((x, j) => (j === i ? { ...x, alt: e.target.value } : x)))} />
+                  <input className="field" value={img.alt} placeholder="Teks alternatif" onChange={(e) => setImages((l) => l.map((x, j) => (j === i ? { ...x, alt: e.target.value } : x)))} />
                   <div className="mt-2 flex justify-between text-xs">
                     <button type="button" onClick={() => setImages((l) => move(l, i, -1))} disabled={i === 0}>{i === 0 ? "Foto utama" : "Jadikan lebih awal"}</button>
                     <button type="button" className="text-red-800" onClick={() => setImages((l) => l.filter((_, j) => j !== i))}>Hapus</button>

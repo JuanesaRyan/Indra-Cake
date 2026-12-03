@@ -73,3 +73,8 @@
 @media (prefers-reduced-motion: reduce) { .btn::before { transition: none; } }
 
 @keyframes fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* iOS Safari's floating toolbar sits over the bottom of the screen; lift bottom-pinned controls above it. */
+@supports (-webkit-touch-callout: none) {
+  .ios-toolbar-pad { padding-bottom: calc(env(safe-area-inset-bottom) + 3.75rem); }
+}

@@ -2,7 +2,8 @@ import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { SmoothScroll } from "@/components/site/SmoothScroll";
 import { getHomepage, getSettings } from "@/lib/data";
-import { whatsappLink } from "@/lib/po";
+import { todayInJakarta, whatsappLink } from "@/lib/po";
+import { OrderDrawer } from "@/components/site/order/OrderDrawer";
 import { siteUrl } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
@@ -30,6 +31,8 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
         className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-5 z-30 grid size-14 place-items-center rounded-full bg-cocoa text-ivory shadow-[0_8px_24px_-8px_rgba(73,57,45,.6)] transition-colors hover:bg-crust sm:hidden">
         <svg viewBox="0 0 24 24" className="size-6" fill="currentColor" aria-hidden><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.5-.3Z"/></svg>
       </a>
+      <OrderDrawer whatsappNumber={s.whatsappNumber} window={{ minLeadDays: s.poMinLeadDays, maxLeadDays: s.poMaxLeadDays }}
+        recommendedDays={s.poRecommendedDays} today={todayInJakarta()} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusiness).replace(/</g, "\\u003c") }} />
     </>
   );

@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getProduct, getSettings, priceRange } from "@/lib/data";
-import { todayInJakarta } from "@/lib/po";
 import { siteUrl } from "@/lib/site";
 import { Paragraphs } from "@/components/site/Paragraphs";
 import { ProductGallery } from "@/components/site/ProductGallery";
@@ -46,13 +45,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
             <Paragraphs text={p.description} className="mt-8 text-base text-cocoa/85" />
             <div className="mt-10 border-t border-line pt-8">
               {p.isAvailable ? (
-                <OrderForm
-                  product={{ name: p.name, basePrice: p.basePrice, variants: p.variants.map((v) => ({ id: v.id, name: v.name, isRequired: v.isRequired, options: v.options.filter((o) => o.isAvailable).map((o) => ({ id: o.id, label: o.label, priceAdjustment: o.priceAdjustment })) })) }}
-                  whatsappNumber={s.whatsappNumber}
-                  window={{ minLeadDays: s.poMinLeadDays, maxLeadDays: s.poMaxLeadDays }}
-                  recommendedDays={s.poRecommendedDays}
-                  today={todayInJakarta()}
-                />
+                <OrderForm product={{ slug: p.slug, name: p.name, image: p.images[0]?.url, basePrice: p.basePrice, variants: p.variants.map((v) => ({ id: v.id, name: v.name, isRequired: v.isRequired, options: v.options.filter((o) => o.isAvailable).map((o) => ({ id: o.id, label: o.label, priceAdjustment: o.priceAdjustment })) })) }} />
               ) : (
                 <p className="bg-cream p-5 text-sm">Produk ini sedang tidak tersedia untuk pre-order. Hubungi kami melalui WhatsApp untuk jadwal berikutnya.</p>
               )}

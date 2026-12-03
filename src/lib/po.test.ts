@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { validatePoDate, buildOrderMessage, whatsappLink, normalizeWhatsapp, addDays } from "./po";
+import { validatePoDate, buildOrderListMessage, whatsappLink, normalizeWhatsapp, addDays } from "./po";
 
 const w = { minLeadDays: 3, maxLeadDays: 60 };
 test("rejects dates inside the H-3 cutoff", () => {
@@ -15,9 +15,23 @@ test("rejects beyond max window and bad input", () => {
   assert.ok(validatePoDate(addDays("2026-12-03", 61), w, "2026-12-03"));
   assert.ok(validatePoDate("", w, "2026-12-03"));
 });
-test("message is encoded and complete", () => {
-  const msg = buildOrderMessage({ productName: "Kue Nastar", selections: [{ group: "Ukuran", option: "750 gr" }], quantity: 2, unitPrice: 125000, date: "2026-12-10", fulfillment: "DELIVERY", notes: "Tanpa kismis & pita" });
-  assert.match(msg, /Estimasi total: Rp 250\.000/);
+test("message lists every product and the total", () => {
+  const msg = buildOrderListMessage({
+    items: [
+      { productName: "Kue Nastar", selections: [{ group: "Kemasan", option: "Toples 750 gr" }], quantity: 2, unitPrice: 124999, note: "Pita merah" },
+      { productName: "Lapis Legit", selections: [], quantity: 1, unitPrice: 399999 },
+    ],
+    date: "2026-12-10", fulfillment: "DELIVERY", notes: "Kirim ke Surabaya & sore",
+  });
+  for (const part of [
+    "1. Kue Nastar (Kemasan: Toples 750 gr)",
+    "2 x Rp 124.999 = Rp 249.998",
+    "Permintaan khusus: Pita merah",
+    "2. Lapis Legit\n",
+    "Estimasi total: Rp 649.997",
+    "Pengambilan: Dikirim",
+    "Catatan: Kirim ke Surabaya & sore",
+  ]) assert.ok(msg.includes(part), part);
   const link = whatsappLink("+62 812-8014-7575", msg);
   assert.ok(link.startsWith("https://wa.me/6281280147575?text="));
   assert.equal(decodeURIComponent(link.split("text=")[1]), msg);

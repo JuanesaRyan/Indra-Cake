@@ -35,32 +35,38 @@ export function formatRupiah(amount: number): string {
   return "Rp " + new Intl.NumberFormat("id-ID").format(amount);
 }
 
-export type OrderMessageInput = {
+export type OrderLine = {
   productName: string;
   selections: { group: string; option: string }[];
   quantity: number;
   unitPrice: number;
+  note?: string;
+};
+
+export type OrderListInput = {
+  items: OrderLine[];
   date: string;
   fulfillment: "PICKUP" | "DELIVERY";
   notes?: string;
-  customization?: string;
 };
 
-export function buildOrderMessage(o: OrderMessageInput): string {
-  const lines = [
-    "Halo Indra Cake,",
+export const orderTotal = (items: OrderLine[]) => items.reduce((sum, i) => sum + i.unitPrice * i.quantity, 0);
+
+/** One WhatsApp message listing every product the visitor picked. */
+export function buildOrderListMessage(o: OrderListInput): string {
+  const lines = ["Halo Indra Cake,", "", "Saya ingin melakukan pre-order:", ""];
+  o.items.forEach((item, i) => {
+    const variant = item.selections.map((s) => `${s.group}: ${s.option}`).join(", ");
+    lines.push(`${i + 1}. ${item.productName}${variant ? ` (${variant})` : ""}`);
+    lines.push(`   ${item.quantity} x ${formatRupiah(item.unitPrice)} = ${formatRupiah(item.unitPrice * item.quantity)}`);
+    if (item.note?.trim()) lines.push(`   Permintaan khusus: ${item.note.trim()}`);
+  });
+  lines.push(
     "",
-    "Saya ingin melakukan pre-order.",
-    "",
-    `Produk: ${o.productName}`,
-    ...o.selections.map((s) => `${s.group}: ${s.option}`),
-    `Jumlah: ${o.quantity}`,
-    `Harga satuan: ${formatRupiah(o.unitPrice)}`,
-    `Estimasi total: ${formatRupiah(o.unitPrice * o.quantity)}`,
+    `Estimasi total: ${formatRupiah(orderTotal(o.items))}`,
     `Tanggal diminta: ${formatDateId(o.date)}`,
     `Pengambilan: ${o.fulfillment === "PICKUP" ? "Ambil sendiri" : "Dikirim"}`,
-  ];
-  if (o.customization?.trim()) lines.push(`Permintaan khusus: ${o.customization.trim()}`);
+  );
   if (o.notes?.trim()) lines.push(`Catatan: ${o.notes.trim()}`);
   lines.push("", "Mohon konfirmasi ketersediaan produk dan ketentuan DP-nya.", "", "Terima kasih.");
   return lines.join("\n");

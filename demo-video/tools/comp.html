@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Indra Cake demo compositor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --ivory:#F8F4EC; --cream:#EAE0D2; --beige:#CDBBA6; --umber:#9B795E; --cocoa:#49392D; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--ivory); overflow: hidden; }
+  #stage { position: relative; overflow: hidden; background: var(--ivory); color: var(--cocoa); font-family: "Manrope", sans-serif; }
+  .layer { position: absolute; inset: 0; }
+  .abs { position: absolute; }
+  .display { font-family: "Cormorant Garamond", serif; font-weight: 500; letter-spacing: -0.01em; }
+  .frame { position: absolute; overflow: hidden; background: var(--cream); box-shadow: 0 40px 80px -40px rgba(73,57,45,.45), 0 0 0 1px rgba(73,57,45,.08); }
+  .frame img.shot { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform, opacity; }
+  .rule { display: grid; gap: 4px; }
+  .rule span { display: block; height: 1px; background: var(--umber); transform-origin: 0 50%; }
+  .rule span:nth-child(2n) { height: 2px; background: var(--cocoa); opacity: .85; }
+  .rule span:nth-child(3n) { background: var(--beige); }
+  .bubble { background: #fff; border-radius: 18px 18px 18px 4px; box-shadow: 0 18px 40px -24px rgba(73,57,45,.5); color: #2b2420; white-space: pre-wrap; }
+  .grain { position:absolute; inset:0; pointer-events:none; background: radial-gradient(ellipse at 30% 20%, rgba(255,255,255,.55), transparent 60%), radial-gradient(ellipse at 80% 90%, rgba(205,187,166,.25), transparent 55%); }
+  s { text-decoration-thickness: 2px; text-decoration-color: rgba(155,121,94,.8); }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script>
+const params = new URLSearchParams(location.search);
+const V = params.get("v") || "a";
+const W = V === "a" ? 1920 : 1080, H = V === "a" ? 1080 : 1920;
+const stage = document.getElementById("stage");
+stage.style.width = W + "px"; stage.style.height = H + "px";
+
+// ---------- helpers ----------
+const E = {
+  outExpo: (t) => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * t)),
+  outCubic: (t) => 1 - Math.pow(1 - t, 3),
+  inOutQuart: (t) => (t < 0.5 ? 8 * t ** 4 : 1 - Math.pow(-2 * t + 2, 4) / 2),
+  inOutSine: (t) => -(Math.cos(Math.PI * t) - 1) / 2,
+};
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const prog = (t, a, b, e = E.inOutSine) => e(clamp((t - a) / (b - a)));
+const lerp = (a, b, p) => a + (b - a) * p;
+const win = (t, a, b, fi = 0.8, fo = 0.7) => prog(t, a, a + fi) * (1 - prog(t, b - fo, b));
+function el(tag, cls, parent, style = {}, html) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  Object.assign(e.style, style);
+  if (html !== undefined) e.innerHTML = html;
+  (parent || stage).appendChild(e);
+  return e;
+}
+const px = (n) => n + "px";
+const SHOTS = "shots/";
+
+/** A borderless window that shows a page screenshot through a moving camera (view = CSS-px rect). */
+function makeFrame(parent, { x, y, w, h, r = 14 }) {
+  const f = el("div", "frame", parent, { left: px(x), top: px(y), width: px(w), height: px(h), borderRadius: px(r) });
+  const imgs = {};
+  return {
+    el: f, w, h,
+    img(name, dpr = 2) {
+      if (!imgs[name]) { const i = el("img", "shot", f); i.src = SHOTS + name + ".jpg"; i.dataset.dpr = dpr; imgs[name] = i; }
+      return imgs[name];
+    },
+    // show({name: {view:{x,y,w}, o, dx}})
+    show(states) {
+      for (const [name, i] of Object.entries(imgs)) {
+        const s = states[name];
+        if (!s || s.o <= 0) { i.style.display = "none"; continue; }
+        const k = w / s.view.w, dpr = Number(i.dataset.dpr);
+        i.style.display = "block";
+        i.style.opacity = s.o;
+        i.style.transform = `translate(${-s.view.x * k + (s.dx || 0)}px, ${-s.view.y * k}px) scale(${k / dpr})`;
+      }
+    },
+  };
+}
+/** Interpolates camera views between keyframes [[time, {x,y,w}], ...]. */
+function track(t, keys, ease = E.inOutQuart) {
+  if (t <= keys[0][0]) return keys[0][1];
+  for (let i = 1; i < keys.length; i++) {
+    const [t1, v1] = keys[i], [t0, v0] = keys[i - 1];
+    if (t <= t1) { const p = ease(clamp((t - t0) / (t1 - t0))); return { x: lerp(v0.x, v1.x, p), y: lerp(v0.y, v1.y, p), w: lerp(v0.w, v1.w, p) }; }
+  }
+  return keys[keys.length - 1][1];
+}
+function rule(parent, n, style) {
+  const r = el("div", "rule", parent, style);
+  for (let i = 0; i < n; i++) el("span", "", r);
+  return r;
+}
+function drawRule(r, t, a) {
+  [...r.children].forEach((s, i) => { s.style.transform = `scaleX(${prog(t, a + i * 0.09, a + i * 0.09 + 1.2, E.outExpo)})`; });
+}
+/** Caption block: rises in, fades out. */
+function caption(parent, { x, y, w, title, sub, size, subSize, align = "left" }) {
+  const box = el("div", "abs", parent, { left: px(x), top: px(y), width: px(w), textAlign: align });
+  const tt = el("div", "display", box, { fontSize: px(size), lineHeight: 1.04 }, title);
+  const ss = el("div", "", box, { fontSize: px(subSize), lineHeight: 1.6, color: "var(--umber)", marginTop: px(size * 0.45), maxWidth: px(w) }, sub);
+  return {
+    box,
+    set(title2, sub2) { tt.innerHTML = title2; ss.innerHTML = sub2; },
+    render(t, a, b) {
+      const pt = prog(t, a, a + 1.2, E.outExpo), ps = prog(t, a + 0.25, a + 1.45, E.outExpo);
+      const out = 1 - prog(t, b - 0.6, b);
+      tt.style.opacity = pt * out; tt.style.transform = `translateY(${(1 - pt) * 26}px)`;
+      ss.style.opacity = ps * out; ss.style.transform = `translateY(${(1 - ps) * 18}px)`;
+      tt.style.filter = `blur(${(1 - pt) * 6}px)`;
+    },
+  };
+}
+
+// ---------- scenes ----------
+const scenes = [];
+function scene(start, end, build) {
+  const layer = el("div", "layer", stage);
+  const render = build(layer);
+  scenes.push({ start, end, layer, render });
+}
+
+/** Logo, stripes, wordmark — used for opening and closing. */
+function brandCard(layer, { top, logo, word, sub, lines }) {
+  el("div", "grain", layer);
+  const logoEl = el("img", "abs", layer, { width: px(logo), left: px((W - logo) / 2), top: px(top) });
+  logoEl.src = "logo.png";
+  const wordEl = el("div", "abs display", layer, { width: px(W), top: px(top + logo + 40), textAlign: "center", fontSize: px(word), fontWeight: 500 }, "INDRA CAKE");
+  const r = rule(layer, 7, { position: "absolute", width: px(V === "a" ? 220 : 260), left: px((W - (V === "a" ? 220 : 260)) / 2), top: px(top + logo + 40 + word * 1.25) });
+  let y = top + logo + 40 + word * 1.25 + 70;
+  const subEls = lines.map((txt, i) => {
+    const tag = txt.startsWith("~");
+    const e = el("div", tag ? "abs display" : "abs", layer, tag
+      ? { width: px(W), textAlign: "center", top: px(y), fontSize: px(sub * 2.2), fontStyle: "italic", lineHeight: 1.15, color: "var(--cocoa)" }
+      : { width: px(W), textAlign: "center", top: px(y), fontSize: px(sub), color: i === 0 ? "var(--umber)" : "var(--cocoa)", letterSpacing: "0.3em" }, tag ? txt.slice(1) : txt);
+    y += tag ? sub * 2.2 * 1.15 * (txt.includes("<br>") ? 2 : 1) + sub * 1.6 : sub * 2.1;
+    return e;
+  });
+  return { logoEl, wordEl, r, subEls };
+}
+function renderBrand(b, t, a) {
+  const pl = prog(t, a + 0.4, a + 2.2, E.outCubic);
+  b.logoEl.style.opacity = pl; b.logoEl.style.transform = `scale(${lerp(0.94, 1, pl)})`; b.logoEl.style.filter = `blur(${(1 - pl) * 8}px)`;
+  const pw = prog(t, a + 1.3, a + 3.2, E.outExpo);
+  b.wordEl.style.opacity = pw; b.wordEl.style.letterSpacing = `${lerp(0.6, 0.24, pw)}em`;
+  drawRule(b.r, t, a + 1.8);
+  b.subEls.forEach((s, i) => { const p = prog(t, a + 2.6 + i * 0.5, a + 3.8 + i * 0.5, E.outExpo); s.style.opacity = p; s.style.transform = `translateY(${(1 - p) * 14}px)`; s.style.filter = `blur(${(1 - p) * 4}px)`; });
+}
+
+const MSG = window.__MSG || "";
+
+if (V === "a") {
+  const FR = { x: 560, y: 190, w: 1240, h: 698 };
+  const CAP = { x: 120, y: 360, w: 380, size: 54, subSize: 19 };
+
+  // 1 — Brand introduction
+  scene(0, 7, (L) => {
+    const b = brandCard(L, { top: 230, logo: 300, word: 92, sub: 18, lines: ["PREMIUM TRADITIONAL CAKES & COOKIES"] });
+    return (t) => { renderBrand(b, t, 0); L.style.transform = `scale(${lerp(1, 1.035, t / 7)})`; };
+  });
+
+  // 2 — Homepage
+  scene(7, 17, (L) => {
+    const f = makeFrame(L, FR); f.img("d_home_hero"); f.img("d_home_full");
+    const c = caption(L, { ...CAP, title: "Kesan pertama yang terasa istimewa", sub: "Beranda dengan fotografi kue, tipografi editorial, dan animasi yang halus." });
+    const r = rule(L, 5, { position: "absolute", left: px(CAP.x), top: px(CAP.y - 50), width: "90px" });
+    return (t) => {
+      c.render(t, 7.4, 17); drawRule(r, t, 7.2);
+      const x = prog(t, 11.2, 12.2);
+      f.show({
+        d_home_hero: { view: track(t, [[7, { x: 0, y: 0, w: 1920 }], [12, { x: 140, y: 50, w: 1640 }]], E.inOutSine), o: 1 - x },
+        d_home_full: { view: track(t, [[11.2, { x: 0, y: 0, w: 1920 }], [12.2, { x: 0, y: 0, w: 1920 }], [16.8, { x: 0, y: 3200, w: 1920 }]]), o: x },
+      });
+      f.el.style.transform = `translateY(${(1 - prog(t, 7, 8.4, E.outExpo)) * 40}px)`;
+    };
+  });
+
+  // 3 — Collections & prices
+  scene(17, 32, (L) => {
+    const f = makeFrame(L, FR); f.img("d_collections_full");
+    const c = caption(L, { ...CAP, title: "Semua koleksi, ukuran & harga di satu tempat", sub: "Filter kategori, cari produk dengan bebas, dan lihat harga coret di setiap kartu." });
+    const card = el("div", "abs", L, { left: px(FR.x + FR.w - 640), top: px(FR.y + FR.h - 300), width: "600px", padding: "34px 40px", whiteSpace: "nowrap", background: "var(--ivory)", boxShadow: "0 30px 60px -30px rgba(73,57,45,.5)", borderRadius: "6px" },
+      `<div style="font-size:15px;color:var(--umber);letter-spacing:.08em">KUE NASTAR · TOPLES 300 GR</div>
+       <div style="display:flex;align-items:baseline;gap:18px;margin-top:14px"><s style="font-size:24px;color:var(--umber)">Rp 63.000</s><span class="display" style="font-size:72px;line-height:1">Rp 50.000</span></div>
+       <div style="font-size:15px;line-height:1.6;color:var(--cocoa);margin-top:14px;white-space:normal">Harga coret tampil otomatis di semua produk — persennya diatur dari dasbor.</div>`);
+    return (t) => {
+      c.render(t, 17.4, 32);
+      f.show({ d_collections_full: { view: track(t, [[17, { x: 0, y: 0, w: 1920 }], [19.5, { x: 0, y: 0, w: 1920 }], [23, { x: 0, y: 420, w: 1920 }], [27, { x: 560, y: 790, w: 1000 }], [32, { x: 600, y: 815, w: 920 }]]), o: 1 } });
+      const p = prog(t, 27.6, 28.8, E.outExpo), q = 1 - prog(t, 31.3, 32);
+      card.style.opacity = p * q; card.style.transform = `translateY(${(1 - p) * 40}px)`;
+    };
+  });
+
+  // 4 — Product detail
+  scene(32, 42, (L) => {
+    const f = makeFrame(L, FR); f.img("d_product"); f.img("d_product_slide4"); f.img("d_order1");
+    const c = caption(L, { ...CAP, title: "Detail produk yang jelas", sub: "Foto bisa digeser dan berganti sendiri. Setiap ukuran & kemasan menampilkan harganya." });
+    return (t) => {
+      c.render(t, 32.4, 42);
+      const a = prog(t, 34.4, 35.4), b = prog(t, 38, 39);
+      f.show({
+        d_product: { view: track(t, [[32, { x: 0, y: 0, w: 1920 }], [35.4, { x: 200, y: 60, w: 1560 }]], E.inOutSine), o: 1 - a },
+        d_product_slide4: { view: track(t, [[34.4, { x: 200, y: 60, w: 1560 }], [39, { x: 300, y: 140, w: 1100 }]], E.inOutSine), o: a * (1 - b) },
+        d_order1: { view: track(t, [[38, { x: 600, y: 0, w: 1400 }], [42, { x: 1000, y: 70, w: 860 }]], E.inOutSine), o: b },
+      });
+    };
+  });
+
+  // 5 — WhatsApp pre-order
+  scene(42, 52.5, (L) => {
+    const f = makeFrame(L, FR); f.img("d_order2"); f.img("d_order3");
+    const c = caption(L, { ...CAP, title: "Pesan beberapa produk sekaligus", sub: "Tambah ke daftar pesanan, pilih tanggal (min. H-3) dan pengiriman, lalu kirim lewat WhatsApp." });
+    const chat = el("div", "abs", L, { left: px(FR.x), top: px(FR.y), width: px(FR.w), height: px(FR.h), background: "var(--cream)", borderRadius: "14px", overflow: "hidden" });
+    el("div", "", chat, { position: "absolute", left: "70px", top: "48px", fontSize: "15px", color: "var(--umber)", letterSpacing: ".08em" }, "PESAN OTOMATIS KE WHATSAPP INDRA CAKE · +62 812-8014-7575");
+    const lines = MSG.split("\n");
+    const bubble = el("div", "bubble", chat, { position: "absolute", left: "70px", top: "94px", width: "640px", padding: "22px 28px", fontSize: "17px", lineHeight: "1.48" });
+    const lineEls = lines.map((ln) => el("div", "", bubble, { minHeight: "1em" }, ln.replace(/&/g, "&amp;").replace(/</g, "&lt;") || "&nbsp;"));
+    el("div", "", chat, { position: "absolute", left: "740px", top: "120px", width: "420px", fontSize: "17px", lineHeight: "1.7", color: "var(--cocoa)" },
+      `<div class="display" style="font-size:40px;line-height:1.1;margin-bottom:16px">Satu pesan, semua produk.</div>Daftar produk, jumlah, harga, total, tanggal, dan cara pengambilan tersusun rapi. Pesanan dikonfirmasi lalu DP diatur langsung di WhatsApp — tanpa checkout online.`);
+    return (t) => {
+      c.render(t, 42.4, 52.5);
+      const a = prog(t, 44.8, 45.8);
+      f.show({
+        d_order2: { view: track(t, [[42, { x: 0, y: 0, w: 1920 }], [45.8, { x: 900, y: 0, w: 1020 }]], E.inOutSine), o: 1 - a },
+        d_order3: { view: track(t, [[44.8, { x: 900, y: 0, w: 1020 }], [48.6, { x: 1000, y: 120, w: 920 }]], E.inOutSine), o: a },
+      });
+      const pc = prog(t, 48.3, 49.2);
+      chat.style.opacity = pc; chat.style.transform = `translateX(${(1 - prog(t, 48.3, 49.4, E.outExpo)) * 60}px)`;
+      lineEls.forEach((e, i) => { const p = prog(t, 49 + i * 0.12, 49.5 + i * 0.12, E.outCubic); e.style.opacity = p; e.style.transform = `translateY(${(1 - p) * 6}px)`; });
+    };
+  });
+
+  // 6 — Admin dashboard
+  scene(52.5, 67, (L) => {
+    const f = makeFrame(L, FR);
+    const SLOTS = [
+      ["a_overview", { x: 0, y: 0, w: 1920 }, "Ringkasan pesanan, nilai PO, DP yang belum masuk, dan jadwal 14 hari ke depan."],
+      ["a_product_edit", { x: 250, y: 700, w: 1150 }, "Produk, variasi kemasan, dan harga — diubah langsung dari dasbor."],
+      ["a_order_new", { x: 0, y: 0, w: 1920 }, "Catat PO dari WhatsApp: produk, jumlah, DP, dan sisa tagihan otomatis."],
+      ["a_gallery", { x: 0, y: 0, w: 1920 }, "Galeri foto: unggah, ganti teks, dan atur urutan."],
+      ["a_homepage", { x: 0, y: 0, w: 1920 }, "Konten beranda: pengumuman, hero, cerita brand."],
+      ["a_settings", { x: 250, y: 930, w: 1300 }, "Aturan pre-order H-3, persen harga coret, kebijakan DP, dan pembayaran."],
+    ];
+    SLOTS.forEach(([n]) => f.img(n));
+    const c = caption(L, { ...CAP, title: "Dikelola sendiri, tanpa menyentuh kode", sub: SLOTS[0][2] });
+    const SLOT = 2.4, T0 = 52.5;
+    let last = -1;
+    return (t) => {
+      const idx = clamp(Math.floor((t - T0) / SLOT), 0, SLOTS.length - 1);
+      if (idx !== last) { c.set("Dikelola sendiri, tanpa menyentuh kode", SLOTS[idx][2]); last = idx; }
+      c.render(t, 52.9, 67);
+      const states = {};
+      SLOTS.forEach(([n, v], i) => {
+        const s = T0 + i * SLOT, p = i === 0 ? 1 : prog(t, s, s + 0.8, E.inOutQuart), out = i === SLOTS.length - 1 ? 0 : prog(t, s + SLOT, s + SLOT + 0.8, E.inOutQuart);
+        if (t < s - 0.01 && i > 0) return;
+        const drift = { ...v, x: v.x + (t - s) * 6 };
+        states[n] = { view: drift, o: p * (1 - out), dx: (1 - p) * FR.w * 0.5 - out * FR.w * 0.2 };
+      });
+      f.show(states);
+      // the sub line changes per slot: re-fade it on each switch
+      const local = (t - T0) % SLOT, sub = c.box.children[1];
+      if (t > 54) sub.style.opacity = prog(local, 0.1, 0.7) * (1 - prog(t, 66.4, 67));
+    };
+  });
+
+  // 7 — Brand experience & contact
+  scene(67, 78, (L) => {
+    const cards = [["d_story_full", 560, 190, { x: 0, y: 0, w: 1920 }], ["d_gallery_full", 1200, 190, { x: 0, y: 330, w: 1920 }], ["d_faq_full", 560, 560, { x: 0, y: 0, w: 1920 }], ["d_contact", 1200, 560, { x: 0, y: 0, w: 1920 }]]
+      .map(([n, x, y, v], i) => { const f = makeFrame(L, { x, y, w: 600, h: 338, r: 10 }); f.img(n); return { f, n, v, i, y }; });
+    const c = caption(L, { ...CAP, title: "Cerita, galeri & kontak", sub: "Our Story, Gallery, FAQ, dan Contact dengan peta. Gemurung, Gedangan, Sidoarjo — melayani Sidoarjo & Surabaya." });
+    const cta = el("div", "abs", L, { left: px(FR.x), top: px(FR.y), width: px(FR.w), height: px(FR.h), display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "26px" },
+      `<div class="display" style="font-size:64px">Pesan untuk tanggal Anda.</div>
+       <div style="background:var(--cocoa);color:var(--ivory);padding:22px 46px;font-size:22px;font-weight:600;letter-spacing:.02em">Pesan via WhatsApp</div>
+       <div style="font-size:20px;color:var(--umber)">+62 812-8014-7575 · Pre-order paling lambat H-3</div>`);
+    return (t) => {
+      c.render(t, 67.4, 78);
+      const gone = prog(t, 74.2, 75.2);
+      cards.forEach(({ f, n, v, i, y }) => {
+        const p = prog(t, 67.2 + i * 0.35, 68.6 + i * 0.35, E.outExpo);
+        f.el.style.opacity = p * (1 - gone);
+        f.el.style.transform = `translateY(${(1 - p) * 40 + Math.sin((t + i) * 0.6) * 4}px)`;
+        f.show({ [n]: { view: { ...v, y: v.y + (t - 67) * 14 }, o: 1 } });
+      });
+      const pc = prog(t, 75, 76.2, E.outExpo);
+      cta.style.opacity = pc * (1 - prog(t, 77.4, 78)); cta.style.transform = `translateY(${(1 - pc) * 24}px)`;
+    };
+  });
+
+  // 8 — Closing
+  scene(78, 86, (L) => {
+    const b = brandCard(L, { top: 180, logo: 260, word: 84, sub: 19, lines: ["~A Taste of Tradition, Crafted with Elegance.", "ORDER YOUR FAVORITES", "WHATSAPP +62 812-8014-7575"] });
+    const url = el("div", "abs", L, { width: px(W), top: "960px", textAlign: "center", fontSize: "18px", color: "var(--umber)" }, "indra-cake.vercel.app");
+    return (t) => { renderBrand(b, t, 78); url.style.opacity = prog(t, 81.5, 82.5) * (1 - prog(t, 85, 86)); L.style.opacity = prog(t, 78, 78.6) * (1 - prog(t, 85, 86)); };
+  });
+} else {
+  // ================= 9:16 =================
+  const PH = { x: 230, y: 360, w: 620, h: 1342 };
+  const CAP = { x: 90, y: 120, w: 900, size: 76, subSize: 26, align: "center" };
+  const phone = (L) => {
+    const f = makeFrame(L, { ...PH, r: 54 });
+    f.el.style.boxShadow = "0 60px 100px -50px rgba(73,57,45,.55), 0 0 0 12px #2f2620, 0 0 0 13px rgba(73,57,45,.3)";
+    return f;
+  };
+  const mv = (x, y, w = 390) => ({ x, y, w });
+
+  scene(0, 4.6, (L) => {
+    const b = brandCard(L, { top: 520, logo: 380, word: 104, sub: 28, lines: ["PREMIUM TRADITIONAL", "CAKES & COOKIES"] });
+    return (t) => { renderBrand(b, t, -0.2); };
+  });
+  scene(4.6, 10.5, (L) => {
+    const f = phone(L); f.img("m_home_hero", 3); f.img("m_home_full", 3);
+    const c = caption(L, { ...CAP, title: "Lapis demi lapis", sub: "Beranda Indra Cake di layar ponsel" });
+    return (t) => {
+      c.render(t, 4.9, 10.5);
+      const x = prog(t, 7, 7.8);
+      f.show({ m_home_hero: { view: mv(0, 0), o: 1 - x }, m_home_full: { view: track(t, [[7, mv(0, 0)], [10.5, mv(0, 2200)]]), o: x } });
+      f.el.style.transform = `translateY(${(1 - prog(t, 4.6, 6, E.outExpo)) * 80}px)`;
+    };
+  });
+  scene(10.5, 16.5, (L) => {
+    const f = phone(L); f.img("m_collections_full", 3);
+    const c = caption(L, { ...CAP, title: "Harga jelas di setiap produk", sub: "Harga coret tampil otomatis" });
+    const chip = el("div", "abs", L, { left: "0", width: px(W), top: "1760px", textAlign: "center" }, `<s style="font-size:30px;color:var(--umber)">Rp 63.000</s>&nbsp;&nbsp;<span class="display" style="font-size:64px">Rp 50.000</span>`);
+    return (t) => {
+      c.render(t, 10.8, 16.5);
+      f.show({ m_collections_full: { view: track(t, [[10.5, mv(0, 0)], [12.5, mv(0, 380)], [15, mv(0, 1180)], [16.5, mv(0, 1230)]]), o: 1 } });
+      const p = prog(t, 14.4, 15.4, E.outExpo); chip.style.opacity = p * (1 - prog(t, 16, 16.5)); chip.style.transform = `translateY(${(1 - p) * 20}px)`;
+    };
+  });
+  scene(16.5, 21.5, (L) => {
+    const f = phone(L); f.img("m_product_full", 3);
+    const c = caption(L, { ...CAP, title: "Pilih ukuran & kemasan", sub: "Foto bisa digeser, harga per ukuran" });
+    return (t) => { c.render(t, 16.8, 21.5); f.show({ m_product_full: { view: track(t, [[16.5, mv(0, 0)], [18.5, mv(0, 120)], [21.5, mv(0, 1080)]]), o: 1 } }); };
+  });
+  scene(21.5, 30, (L) => {
+    const f = phone(L); f.img("m_order2", 3); f.img("m_order3", 3);
+    const c = caption(L, { ...CAP, title: "Pesan sekaligus lewat WhatsApp", sub: "Daftar pesanan → satu pesan rapi" });
+    const chat = el("div", "abs", L, { left: "70px", top: px(PH.y), width: "940px" });
+    const bubble = el("div", "bubble", chat, { padding: "36px 40px", fontSize: "27px", lineHeight: "1.48" });
+    const lineEls = MSG.split("\n").map((ln) => el("div", "", bubble, { minHeight: "1em" }, ln.replace(/&/g, "&amp;").replace(/</g, "&lt;") || "&nbsp;"));
+    return (t) => {
+      c.render(t, 21.8, 30);
+      const a = prog(t, 24.3, 25.1), out = prog(t, 26.6, 27.3);
+      f.show({ m_order2: { view: mv(0, 0), o: 1 - a }, m_order3: { view: mv(0, 0), o: a } });
+      f.el.style.opacity = 1 - out;
+      chat.style.opacity = prog(t, 26.9, 27.6);
+      lineEls.forEach((e, i) => { const p = prog(t, 27.2 + i * 0.1, 27.7 + i * 0.1, E.outCubic); e.style.opacity = p; e.style.transform = `translateY(${(1 - p) * 8}px)`; });
+    };
+  });
+  scene(30, 35.2, (L) => {
+    const c = caption(L, { ...CAP, title: "Dikelola sendiri dari dasbor", sub: "Produk, harga, galeri, PO & DP — tanpa kode" });
+    const cards = [["a_overview", 480, { x: 0, y: 0, w: 1920 }], ["a_product_edit", 1060, { x: 250, y: 700, w: 1150 }]].map(([n, y, v], i) => {
+      const f = makeFrame(L, { x: 60, y, w: 960, h: 540, r: 12 }); f.img(n); return { f, n, v, i };
+    });
+    const note = el("div", "abs", L, { width: px(W), top: "1700px", textAlign: "center", fontSize: "26px", color: "var(--umber)" }, "Ringkasan · Produk & variasi · Harga coret · PO & DP");
+    return (t) => {
+      c.render(t, 30.3, 35.2);
+      cards.forEach(({ f, n, v, i }) => {
+        const p = prog(t, 30.2 + i * 0.5, 31.4 + i * 0.5, E.outExpo);
+        f.el.style.opacity = p * (1 - prog(t, 34.6, 35.2)); f.el.style.transform = `translateX(${(1 - p) * (i ? 120 : -120)}px)`;
+        f.show({ [n]: { view: { ...v, x: v.x + (t - 30) * 8 }, o: 1 } });
+      });
+      note.style.opacity = prog(t, 31.5, 32.5) * (1 - prog(t, 34.6, 35.2));
+    };
+  });
+  scene(35.2, 41, (L) => {
+    const b = brandCard(L, { top: 380, logo: 340, word: 96, sub: 28, lines: ["~A Taste of Tradition,<br>Crafted with Elegance.", "ORDER YOUR FAVORITES", "WHATSAPP +62 812-8014-7575"] });
+    return (t) => { renderBrand(b, t, 35.2); L.style.opacity = prog(t, 35.2, 35.8) * (1 - prog(t, 40.2, 41)); };
+  });
+}
+
+const DURATION = V === "a" ? 86 : 41;
+window.DURATION = DURATION;
+window.renderAt = (t) => {
+  for (const s of scenes) {
+    const visible = t >= s.start - 0.001 && t < s.end + 0.6;
+    s.layer.style.display = visible ? "block" : "none";
+    if (!visible) continue;
+    // Cross-dissolve: each scene fades in over 0.6 s while the previous one is still showing.
+    s.layer.style.opacity = s.start === 0 ? 1 - prog(t, s.end - 0.1, s.end + 0.6) : prog(t, s.start, s.start + 0.6) * (1 - prog(t, s.end, s.end + 0.6));
+    s.render(t);
+  }
+};
+window.ready = (async () => {
+  await document.fonts.load('500 40px "Cormorant Garamond"');
+  await document.fonts.load('400 20px "Manrope"');
+  await document.fonts.ready;
+  await Promise.all([...document.images].map((i) => i.decode().catch(() => {})));
+  window.renderAt(0);
+  return true;
+})();
+</script>
+</body>
+</html>

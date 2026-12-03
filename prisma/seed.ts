@@ -79,21 +79,21 @@ async function main() {
 
   const products = [
     {
-      slug: "lapis-legit", name: "Lapis Legit", categoryId: cat["kue-lapis"], basePrice: 399999, isFeatured: true, featureTag: "SIGNATURE" as const, sortOrder: 1,
+      slug: "lapis-legit", name: "Lapis Legit", categoryId: cat["kue-lapis"], basePrice: 400000, isFeatured: true, featureTag: "SIGNATURE" as const, sortOrder: 1,
       shortDescription: "Lapis legit loyang 18 × 18 cm, dipanggang lapis demi lapis.",
       description: "Lapis legit dipanggang satu lapis demi satu lapis hingga membentuk garis-garis tipis yang khas. Disajikan utuh dalam loyang 18 × 18 cm, cocok untuk acara keluarga maupun hadiah.",
       images: ["/images/lapis-legit-block.jpg", "/images/lapis-strawberry.jpg", "/images/lapis-slices-fork.jpg"],
       variant: { name: "Ukuran", type: "SIZE" as const, options: [["18 × 18 cm", 0]] as [string, number][] },
     },
     {
-      slug: "kue-nastar", name: "Kue Nastar", categoryId: cat["kue-nastar"], basePrice: 49999, isFeatured: true, featureTag: "BEST_SELLER" as const, sortOrder: 2,
+      slug: "kue-nastar", name: "Kue Nastar", categoryId: cat["kue-nastar"], basePrice: 50000, isFeatured: true, featureTag: "BEST_SELLER" as const, sortOrder: 2,
       shortDescription: "Nastar berisi selai nanas, tersedia 300 gr dan 750 gr.",
       description: "Kue kering lembut berisi selai nanas, dikemas dalam toples. Tersedia dalam dua ukuran untuk disajikan di rumah atau dijadikan bingkisan.",
       images: ["/images/nastar-pineapple-jam.jpg", "/images/nastar-jars-gold.jpg", "/images/nastar-leaf.jpg", "/images/nastar-pineapple-tray.jpg", "/images/pineapple-tart-wrapped.jpg"],
       variant: { name: "Kemasan", type: "PACKAGING" as const, options: [["Toples 300 gr", 0], ["Toples 750 gr", 75000]] as [string, number][] },
     },
     {
-      slug: "kue-salju", name: "Kue Salju", categoryId: cat["kue-salju"], basePrice: 49999, isFeatured: true, featureTag: "SIGNATURE" as const, sortOrder: 3,
+      slug: "kue-salju", name: "Kue Salju", categoryId: cat["kue-salju"], basePrice: 50000, isFeatured: true, featureTag: "SIGNATURE" as const, sortOrder: 3,
       shortDescription: "Kue salju bertabur gula halus, toples 400 gr.",
       description: "Kue kering yang rapuh dan lumer di mulut, dibalut gula halus. Dikemas dalam toples 400 gr.",
       images: ["/images/salju-plate.jpg", "/images/salju-jar.jpg", "/images/salju-cheese-stack.jpg"],

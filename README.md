@@ -61,7 +61,7 @@ npm run build     # build produksi
 - Teks bertanda **`[LENGKAPI]`** adalah isian sementara (kebijakan DP, cerita brand, kebijakan privasi, syarat & ketentuan). Ganti di dasbor.
 - Satu artikel jurnal berlabel **`[CONTOH]`** dibuat sebagai draf dan tidak tampil di situs.
 - Testimoni sengaja kosong. Tambahkan hanya ulasan asli pelanggan.
-- Harga memakai pola Rp 49.999 / Rp 124.999 / Rp 399.999 (permintaan pemilik).
+- Harga jual Rp 50.000 / Rp 125.000 / Rp 400.000, tampil dengan harga coret (+25%, atur di Pengaturan).
 - Foto berasal dari pemilik. Beberapa foto contoh yang diberikan bertanda air situs lain dan tidak dipakai. Beberapa foto lain tampak seperti foto stok/AI; ganti dengan foto produk asli bila tersedia.
 
 ## Struktur

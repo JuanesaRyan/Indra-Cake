@@ -34,8 +34,8 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
       <nav aria-label="Breadcrumb" className="mb-8 text-sm text-umber">
         <Link className="link-under" href="/collections">Koleksi</Link> / <Link className="link-under" href={`/collections?category=${p.category.slug}`}>{p.category.name}</Link>
       </nav>
-      <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
-        <div className="lg:col-span-7"><ProductGallery images={p.images} /></div>
+      <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
+        <div className="min-w-0 lg:col-span-7"><ProductGallery images={p.images} /></div>
         <div className="lg:col-span-5">
           <div className="lg:sticky lg:top-28">
             <SplitText as="h1" onLoad delay={0.2} text={p.name} className="text-5xl leading-[1] md:text-6xl" />

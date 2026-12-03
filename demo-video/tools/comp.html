@@ -295,11 +295,35 @@ if (V === "a") {
   });
 } else {
   // ================= 9:16 =================
-  const PH = { x: 230, y: 360, w: 620, h: 1342 };
-  const CAP = { x: 90, y: 120, w: 900, size: 76, subSize: 26, align: "center" };
+  // iPhone-style device (Dynamic Island generation): 393 pt wide screen showing the 390 px page below a status bar.
+  const K = 580 / 390, SB = Math.round(54 * K), PAGE_H = Math.round(844 * K), BEZEL = 13;
+  const SCR = { x: (W - 580) / 2, y: 300, w: 580, h: SB + PAGE_H, r: Math.round(55 * K) };
+  const PH = { x: SCR.x, y: SCR.y + SB, w: 580, h: PAGE_H };
+  const CAP = { x: 90, y: 92, w: 900, size: 72, subSize: 26, align: "center" };
+  const STATUS_ICONS = `<svg width="${34 * K}" height="${12 * K}" viewBox="0 0 34 12" fill="#1d1915"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/>
+      <path d="M25.5 2.2a8 8 0 0 1 5.9 2.5l-1.2 1.2a6.3 6.3 0 0 0-9.4 0l-1.2-1.2a8 8 0 0 1 5.9-2.5Zm0 3.4a4.6 4.6 0 0 1 3.4 1.5l-1.2 1.2a2.9 2.9 0 0 0-4.4 0l-1.2-1.2a4.6 4.6 0 0 1 3.4-1.5Zm0 3.3 1.3 1.3-1.3 1.3-1.3-1.3 1.3-1.3Z"/></svg>
+    <svg width="${27 * K}" height="${13 * K}" viewBox="0 0 27 13"><rect x=".5" y=".5" width="22" height="12" rx="3.6" fill="none" stroke="#1d1915" opacity=".4"/><rect x="2" y="2" width="17" height="9" rx="2.2" fill="#1d1915"/><path d="M24 4.3v4.4a2.3 2.3 0 0 0 0-4.4Z" fill="#1d1915" opacity=".45"/></svg>`;
   const phone = (L) => {
-    const f = makeFrame(L, { ...PH, r: 54 });
-    f.el.style.boxShadow = "0 60px 100px -50px rgba(73,57,45,.55), 0 0 0 12px #2f2620, 0 0 0 13px rgba(73,57,45,.3)";
+    const group = el("div", "abs", L, { left: "0", top: "0", width: px(W), height: px(H) });
+    // Titanium body: concentric outer radius = screen radius + bezel.
+    el("div", "abs", group, { left: px(SCR.x - BEZEL), top: px(SCR.y - BEZEL), width: px(SCR.w + 2 * BEZEL), height: px(SCR.h + 2 * BEZEL), borderRadius: px(SCR.r + BEZEL),
+      background: "linear-gradient(140deg,#6b5f55 0%,#2a241f 18%,#15120f 50%,#2a241f 82%,#5d5249 100%)",
+      boxShadow: "0 70px 120px -50px rgba(73,57,45,.65), 0 30px 50px -30px rgba(73,57,45,.45), inset 0 0 0 1.5px rgba(255,255,255,.16), inset 0 0 0 5px #0d0b09" });
+    // Side buttons: action + volume on the left, side button on the right.
+    for (const [side, top, h] of [["l", 230, 46], ["l", 320, 86], ["l", 430, 86], ["r", 360, 130]])
+      el("div", "abs", group, { [side === "l" ? "left" : "left"]: px(side === "l" ? SCR.x - BEZEL - 4 : SCR.x + SCR.w + BEZEL - 1), top: px(SCR.y + top), width: "5px", height: px(h), borderRadius: "3px", background: "linear-gradient(90deg,#3a322c,#6b5f55,#2a241f)" });
+    const screen = el("div", "abs", group, { left: px(SCR.x), top: px(SCR.y), width: px(SCR.w), height: px(SCR.h), borderRadius: px(SCR.r), overflow: "hidden", background: "var(--ivory)" });
+    // Status bar in the page theme colour, as iOS Safari tints it.
+    el("div", "abs", screen, { left: "0", top: "0", width: px(SCR.w), height: px(SB), display: "flex", alignItems: "center", justifyContent: "space-between", padding: `${10 * K}px ${32 * K}px 0 ${48 * K}px`, boxSizing: "border-box" },
+      `<span style="font:600 ${17 * K}px/1 Manrope, sans-serif;color:#1d1915;letter-spacing:-.01em">9:41</span><span style="display:flex;align-items:center;gap:${6 * K}px">${STATUS_ICONS}</span>`);
+    // Dynamic Island.
+    el("div", "abs", screen, { left: px((SCR.w - 126 * K) / 2), top: px(11 * K), width: px(126 * K), height: px(37 * K), borderRadius: px(19 * K), background: "#000", zIndex: 3,
+      boxShadow: "inset 0 0 0 1px rgba(255,255,255,.04)" }, `<span style="position:absolute;right:${14 * K}px;top:50%;width:${11 * K}px;height:${11 * K}px;margin-top:-${5.5 * K}px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#2b3550,#05070d 70%)"></span>`);
+    const f = makeFrame(screen, { x: 0, y: SB, w: SCR.w, h: PAGE_H, r: 0 });
+    f.el.style.boxShadow = "none";
+    // Home indicator.
+    el("div", "abs", screen, { left: px((SCR.w - 134 * K) / 2), top: px(SCR.h - 13 * K), width: px(134 * K), height: px(5 * K), borderRadius: px(3 * K), background: "rgba(29,25,21,.85)", zIndex: 3 });
+    f.el = group; // scenes move and fade the whole device
     return f;
   };
   const mv = (x, y, w = 390) => ({ x, y, w });
@@ -321,7 +345,7 @@ if (V === "a") {
   scene(10.5, 16.5, (L) => {
     const f = phone(L); f.img("m_collections_full", 3);
     const c = caption(L, { ...CAP, title: "Harga jelas di setiap produk", sub: "Harga coret tampil otomatis" });
-    const chip = el("div", "abs", L, { left: "0", width: px(W), top: "1760px", textAlign: "center" }, `<s style="font-size:30px;color:var(--umber)">Rp 63.000</s>&nbsp;&nbsp;<span class="display" style="font-size:64px">Rp 50.000</span>`);
+    const chip = el("div", "abs", L, { left: "0", width: px(W), top: "1745px", textAlign: "center" }, `<s style="font-size:30px;color:var(--umber)">Rp 63.000</s>&nbsp;&nbsp;<span class="display" style="font-size:64px">Rp 50.000</span>`);
     return (t) => {
       c.render(t, 10.8, 16.5);
       f.show({ m_collections_full: { view: track(t, [[10.5, mv(0, 0)], [12.5, mv(0, 380)], [15, mv(0, 1180)], [16.5, mv(0, 1230)]]), o: 1 } });
@@ -336,7 +360,7 @@ if (V === "a") {
   scene(21.5, 30, (L) => {
     const f = phone(L); f.img("m_order2", 3); f.img("m_order3", 3);
     const c = caption(L, { ...CAP, title: "Pesan sekaligus lewat WhatsApp", sub: "Daftar pesanan → satu pesan rapi" });
-    const chat = el("div", "abs", L, { left: "70px", top: px(PH.y), width: "940px" });
+    const chat = el("div", "abs", L, { left: "70px", top: px(SCR.y + 40), width: "940px" });
     const bubble = el("div", "bubble", chat, { padding: "36px 40px", fontSize: "27px", lineHeight: "1.48" });
     const lineEls = MSG.split("\n").map((ln) => el("div", "", bubble, { minHeight: "1em" }, ln.replace(/&/g, "&amp;").replace(/</g, "&lt;") || "&nbsp;"));
     return (t) => {

@@ -43,7 +43,7 @@ moved prices to round numbers; the brief's example is replaced by the real strik
 | # | Time | Picture | On-screen text |
 | --- | --- | --- | --- |
 | 1 | 0–4 s | Logo reveal (same as A, vertical layout). | INDRA CAKE |
-| 2 | 4–10 s | Mobile homepage (390 px viewport), hero then scroll. | Lapis demi lapis |
+| 2 | 4–10 s | Mobile homepage (390 px viewport) inside an iPhone-style frame with Dynamic Island and status bar, hero then scroll. | Lapis demi lapis |
 | 3 | 10–16 s | Mobile collections with strike-through prices. | ~~Rp 500.000~~ Rp 400.000 |
 | 4 | 16–21 s | Mobile product page, size options. | Pilih ukuran |
 | 5 | 21–29 s | Mobile order list drawer → generated WhatsApp message. | Pesan lewat WhatsApp |

@@ -1,5 +1,6 @@
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
+import { SmoothScroll } from "@/components/site/SmoothScroll";
 import { getHomepage, getSettings } from "@/lib/data";
 import { whatsappLink } from "@/lib/po";
 import { siteUrl } from "@/lib/site";
@@ -22,6 +23,7 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
         <p className="bg-cocoa px-4 py-2.5 text-center text-xs tracking-wide text-ivory md:text-[0.8125rem]">{home.announcement}</p>
       )}
       <Header waLink={wa} logoUrl={s.logoUrl} />
+      <SmoothScroll />
       <main id="main" className="flex-1">{children}</main>
       <Footer description={s.footerDescription} address={s.address} whatsapp={display} waLink={wa} instagramUrl={s.instagramUrl} coverage={s.serviceCoverage} />
       <a href={wa} target="_blank" rel="noopener noreferrer" aria-label="Pesan via WhatsApp"

@@ -7,6 +7,8 @@ import { siteUrl } from "@/lib/site";
 import { Paragraphs } from "@/components/site/Paragraphs";
 import { ProductGallery } from "@/components/site/ProductGallery";
 import { OrderForm } from "@/components/site/OrderForm";
+import { SplitText } from "@/components/site/SplitText";
+import { formatRupiah } from "@/lib/po";
 
 export async function generateMetadata({ params }: PageProps<"/products/[slug]">): Promise<Metadata> {
   const p = await getProduct((await params).slug);
@@ -36,7 +38,10 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
         <div className="lg:col-span-7"><ProductGallery images={p.images} /></div>
         <div className="lg:col-span-5">
           <div className="lg:sticky lg:top-28">
-            <h1 className="text-5xl leading-[1] md:text-6xl">{p.name}</h1>
+            <SplitText as="h1" onLoad delay={0.2} text={p.name} className="text-5xl leading-[1] md:text-6xl" />
+            <p className="mt-6 font-display text-4xl tabular-nums md:text-5xl">
+              {min === max ? <span className="whitespace-nowrap">{formatRupiah(min)}</span> : <><span className="whitespace-nowrap">{formatRupiah(min)}</span><span className="text-umber"> – </span><span className="whitespace-nowrap">{formatRupiah(max)}</span></>}
+            </p>
             <p className="mt-4 text-lg text-umber">{p.shortDescription}</p>
             <Paragraphs text={p.description} className="mt-8 text-base text-cocoa/85" />
             <div className="mt-10 border-t border-line pt-8">

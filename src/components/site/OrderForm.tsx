@@ -46,7 +46,7 @@ export function OrderForm({ product, whatsappNumber, window: poWindow, recommend
             )}
             {v.options.map((o) => (
               <OptionChip key={o.id} name={v.id} checked={picked[v.id] === o.id} onChange={() => setPicked((p) => ({ ...p, [v.id]: o.id }))}
-                label={o.label} sub={o.priceAdjustment ? `${o.priceAdjustment > 0 ? "+" : "−"}${formatRupiah(Math.abs(o.priceAdjustment))}` : undefined} />
+                label={o.label} sub={variants.length === 1 ? formatRupiah(product.basePrice + o.priceAdjustment) : o.priceAdjustment ? `${o.priceAdjustment > 0 ? "+" : "−"}${formatRupiah(Math.abs(o.priceAdjustment))}` : undefined} />
             ))}
           </div>
         </fieldset>
@@ -92,7 +92,7 @@ export function OrderForm({ product, whatsappNumber, window: poWindow, recommend
 
       <div className="flex items-end justify-between gap-4 border-t border-line pt-6">
         <span className="text-sm text-umber">Estimasi total</span>
-        <span className="font-display text-4xl tabular-nums" aria-live="polite">{formatRupiah(unitPrice * (qty > 0 ? qty : 0))}</span>
+        <span className="font-display text-5xl tabular-nums" aria-live="polite">{formatRupiah(unitPrice * (qty > 0 ? qty : 0))}</span>
       </div>
       <button className="btn btn-dark w-full">Pesan via WhatsApp</button>
       <p className="text-xs leading-relaxed text-umber">Tombol ini membuka WhatsApp dengan pesan yang sudah terisi. Pesanan belum terkonfirmasi sampai kami membalas dan DP diterima.</p>

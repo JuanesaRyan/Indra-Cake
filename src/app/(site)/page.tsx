@@ -6,7 +6,8 @@ import { Paragraphs } from "@/components/site/Paragraphs";
 import { ProductCard } from "@/components/site/ProductCard";
 import { LapisRule } from "@/components/site/LapisRule";
 import { Reveal } from "@/components/site/Reveal";
-import { HeroMotion } from "@/components/site/HeroMotion";
+import { SplitText } from "@/components/site/SplitText";
+import { ImageReveal } from "@/components/site/ImageReveal";
 
 export default async function HomePage() {
   const [home, s, categories, featured, gallery, testimonials, articles] = await Promise.all([
@@ -21,32 +22,31 @@ export default async function HomePage() {
       <section className="relative -mt-18 md:-mt-20">
         <div className="grid min-h-[min(100svh,64rem)] lg:grid-cols-12">
           <div className="relative order-2 flex flex-col justify-end px-5 pb-12 pt-10 md:px-10 lg:order-1 lg:col-span-6 lg:pb-20 lg:pl-[max(2.5rem,calc((100vw-88rem)/2+2.5rem))] lg:pt-36">
-            <HeroMotion>
-              <h1 className="text-[clamp(3.25rem,7vw,7rem)] leading-[0.95]">{home.heroHeadline}</h1>
+            <SplitText as="h1" onLoad delay={0.5} text={home.heroHeadline} className="text-[clamp(3.25rem,7vw,7rem)] leading-[0.95]" />
+            <Reveal onLoad delay={1.2}>
               <p className="mt-8 max-w-md text-base leading-relaxed text-umber md:text-lg">{home.heroDescription}</p>
               <div className="mt-10 flex flex-col gap-3 sm:flex-row">
                 <Link href="/collections" className="btn btn-dark">Lihat koleksi</Link>
                 <a href={wa} target="_blank" rel="noopener noreferrer" className="btn btn-line">Pesan via WhatsApp</a>
               </div>
-            </HeroMotion>
+            </Reveal>
             <LapisRule layers={9} className="mt-14 max-w-56" />
           </div>
-          <div className="relative order-1 aspect-[4/5] overflow-hidden bg-cream sm:aspect-[16/11] lg:order-2 lg:col-span-6 lg:aspect-auto">
-            <Image src={home.heroImageUrl} alt="Lapis legit Indra Cake" fill priority sizes="(min-width:1024px) 50vw, 100vw"
-              className="hero-img object-cover" />
-          </div>
+          <ImageReveal onLoad className="relative order-1 aspect-[4/5] overflow-hidden bg-cream sm:aspect-[16/11] lg:order-2 lg:col-span-6 lg:aspect-auto">
+            <Image src={home.heroImageUrl} alt="Lapis legit Indra Cake" fill priority sizes="(min-width:1024px) 50vw, 100vw" className="object-cover" />
+          </ImageReveal>
         </div>
       </section>
 
       {/* Brand introduction */}
       <section className="container-x grid gap-12 py-24 md:py-36 lg:grid-cols-12 lg:items-center">
         <Reveal className="lg:col-span-5 lg:col-start-1">
-          <div className="relative aspect-[4/5] overflow-hidden bg-cream">
+          <ImageReveal className="relative aspect-[4/5] overflow-hidden bg-cream">
             <Image src={home.introImageUrl} alt="Toples kue kering Indra Cake" fill sizes="(min-width:1024px) 40vw, 100vw" className="object-cover" />
-          </div>
+          </ImageReveal>
         </Reveal>
         <div className="lg:col-span-6 lg:col-start-7">
-          <h2 className="text-4xl leading-[1.05] md:text-6xl">{home.introHeading}</h2>
+          <SplitText className="text-4xl leading-[1.05] md:text-6xl" text={home.introHeading} />
           <Paragraphs text={home.introBody} className="mt-8 max-w-lg text-base text-cocoa/85 md:text-lg" />
           <Link href="/our-story" className="mt-10 inline-block text-sm font-semibold link-under">Baca cerita kami</Link>
         </div>
@@ -56,7 +56,7 @@ export default async function HomePage() {
       <section className="bg-cream/60 py-24 md:py-32">
         <div className="container-x">
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-            <h2 className="max-w-xl text-4xl leading-[1.05] md:text-6xl">Koleksi kami</h2>
+            <SplitText className="max-w-xl text-4xl leading-[1.05] md:text-6xl" text="Koleksi kami" />
             <Link href="/collections" className="text-sm font-semibold link-under">Semua produk</Link>
           </div>
           <div className="mt-14 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
@@ -78,12 +78,12 @@ export default async function HomePage() {
       {/* Philosophy */}
       <section className="relative overflow-hidden bg-cocoa text-ivory">
         <div className="grid lg:grid-cols-2">
-          <div className="relative aspect-square lg:aspect-auto lg:min-h-[44rem]">
+          <ImageReveal className="relative aspect-square overflow-hidden lg:aspect-auto lg:min-h-[44rem]">
             <Image src={home.philosophyImageUrl} alt="Irisan lapis legit" fill sizes="(min-width:1024px) 50vw, 100vw" className="object-cover" />
-          </div>
+          </ImageReveal>
           <div className="flex flex-col justify-center px-5 py-20 md:px-16 lg:py-28">
             <LapisRule layers={7} className="mb-12 max-w-40 opacity-70" />
-            <h2 className="max-w-lg text-4xl leading-[1.05] md:text-6xl">{home.philosophyHeading}</h2>
+            <SplitText className="max-w-lg text-4xl leading-[1.05] md:text-6xl" text={home.philosophyHeading} />
             <Paragraphs text={home.philosophyBody} className="mt-8 max-w-md text-base text-ivory/80 md:text-lg" />
             <dl className="mt-12 grid max-w-md grid-cols-2 gap-x-8 gap-y-6 border-t border-ivory/20 pt-8 text-sm">
               <div><dt className="text-ivory/60">Pemesanan</dt><dd className="mt-1">Pre-order, paling lambat H-{s.poMinLeadDays}</dd></div>
@@ -96,7 +96,7 @@ export default async function HomePage() {
       {/* Featured products */}
       {featured.length > 0 && (
         <section className="container-x py-24 md:py-36">
-          <h2 className="text-4xl leading-[1.05] md:text-6xl">Pilihan untuk dipesan</h2>
+          <SplitText className="text-4xl leading-[1.05] md:text-6xl" text="Pilihan untuk dipesan" />
           <div className="mt-14 grid gap-x-8 gap-y-16 sm:grid-cols-2 lg:grid-cols-3">
             {featured.map((p) => <ProductCard key={p.id} product={p} />)}
           </div>
@@ -106,11 +106,11 @@ export default async function HomePage() {
       {/* Custom order */}
       <section className="container-x pb-24 md:pb-36">
         <div className="grid items-center gap-10 border-y border-line py-14 md:grid-cols-12 md:py-20">
-          <div className="relative aspect-[4/3] overflow-hidden bg-cream md:col-span-5">
+          <ImageReveal className="relative aspect-[4/3] overflow-hidden bg-cream md:col-span-5">
             <Image src={home.customOrderImageUrl} alt="Kue dalam kemasan individual" fill sizes="(min-width:768px) 40vw, 100vw" className="object-cover" />
-          </div>
+          </ImageReveal>
           <div className="md:col-span-6 md:col-start-7">
-            <h2 className="text-4xl leading-[1.05] md:text-5xl">{home.customOrderHeading}</h2>
+            <SplitText className="text-4xl leading-[1.05] md:text-5xl" text={home.customOrderHeading} />
             <Paragraphs text={home.customOrderBody} className="mt-6 max-w-md text-base text-cocoa/85" />
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Link href="/custom-order" className="btn btn-dark">Lihat pilihan custom</Link>
@@ -124,7 +124,7 @@ export default async function HomePage() {
       {gallery.length > 0 && (
         <section className="pb-24 md:pb-36">
           <div className="container-x flex items-end justify-between gap-6">
-            <h2 className="text-4xl md:text-6xl">Dari dapur kami</h2>
+            <SplitText className="text-4xl md:text-6xl" text="Dari dapur kami" />
             <Link href="/gallery" className="text-sm font-semibold link-under">Buka galeri</Link>
           </div>
           <div className="mt-12 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-4 md:px-10 [scrollbar-width:thin]">
@@ -141,7 +141,7 @@ export default async function HomePage() {
       {testimonials.length > 0 && (
         <section className="bg-cream/60 py-24 md:py-32">
           <div className="container-x">
-            <h2 className="text-4xl md:text-6xl">Kata pelanggan</h2>
+            <SplitText className="text-4xl md:text-6xl" text="Kata pelanggan" />
             <div className="mt-12 grid gap-10 md:grid-cols-3">
               {testimonials.slice(0, 3).map((t) => (
                 <figure key={t.id} className="border-t border-cocoa/30 pt-8">
@@ -159,7 +159,7 @@ export default async function HomePage() {
       {articles.length > 0 && (
         <section className="container-x py-24 md:py-32">
           <div className="flex items-end justify-between gap-6">
-            <h2 className="text-4xl md:text-6xl">Jurnal</h2>
+            <SplitText className="text-4xl md:text-6xl" text="Jurnal" />
             <Link href="/journal" className="text-sm font-semibold link-under">Semua tulisan</Link>
           </div>
           <div className="mt-12 grid gap-10 md:grid-cols-3">
@@ -178,7 +178,7 @@ export default async function HomePage() {
       <section className="border-t border-line">
         <div className="container-x grid gap-12 py-24 md:grid-cols-2 md:py-32">
           <div>
-            <h2 className="text-4xl leading-[1.05] md:text-6xl">Pesan untuk tanggal Anda.</h2>
+            <SplitText className="text-4xl leading-[1.05] md:text-6xl" text="Pesan untuk tanggal Anda." />
             <p className="mt-6 max-w-md text-base leading-relaxed text-umber">{s.serviceCoverage}</p>
           </div>
           <div className="space-y-6 text-base md:pt-3">

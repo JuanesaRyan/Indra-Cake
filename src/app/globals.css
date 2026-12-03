@@ -14,7 +14,7 @@
 }
 
 @layer base {
-  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  html { -webkit-text-size-adjust: 100%; }
   body { background: var(--color-ivory); color: var(--color-cocoa); font-family: var(--font-sans); }
   h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 500; letter-spacing: -0.01em; text-wrap: balance; }
   p { text-wrap: pretty; }
@@ -56,5 +56,15 @@
   .prose-ic p:last-child { margin-bottom: 0; }
 }
 
-.hero-img { animation: hero-settle 1.8s var(--ease-soft) both; }
-@keyframes hero-settle { from { transform: scale(1.08); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+/* Buttons: a darker layer sweeps up from below on hover; a slight press on click. */
+.btn { position: relative; overflow: hidden; isolation: isolate; }
+.btn::before { content: ""; position: absolute; inset: 0; z-index: -1; transform: translateY(101%); transition: transform .6s var(--ease-soft); }
+.btn-dark::before { background: var(--color-crust); }
+.btn-line::before { background: var(--color-cocoa); }
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover::before { transform: translateY(0); }
+  .btn-dark:hover { background: var(--color-cocoa); }
+  .btn-line:hover { background: transparent; color: var(--color-ivory); }
+}
+.btn:active { transform: scale(.98); }
+@media (prefers-reduced-motion: reduce) { .btn::before { transition: none; } }

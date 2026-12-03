@@ -9,6 +9,8 @@
 | `storyboard.md` | Scene-by-scene plan for both cuts, with the facts each scene shows |
 | `tools/` | The scripts that produced the videos, so they can be re-made after the site changes |
 
+Both videos carry an Indonesian voice-over over the music (script in `storyboard.md`).
+
 ## How it was made
 
 1. **Capture** (`tools/capture.mjs`, Playwright + Chromium). Real pages, no mock-ups:
@@ -32,12 +34,18 @@
    #49392D, Cormorant Garamond + Manrope). Motion: cross-dissolves, slow camera push-ins (at most ~2× on a
    price), horizontal slides in the admin section, word/blur text reveals, stripes that draw in like cake
    layers. No flashes, particles or bounce.
-5. **Render** (`tools/render.mjs`). Each frame is drawn at an exact time `t = frame / 30` and screenshotted,
+5. **Voice-over** (`tools/narration.mjs`). Indonesian narration in the Microsoft neural voice
+   `id-ID-GadisNeural`, generated with edge-tts. Only the narration script (public marketing copy) was sent
+   to Microsoft's online speech service. Each line is fitted inside its scene, speaking a little faster only
+   when needed; the music is ducked under the voice and the mix is normalised to −16 LUFS. The picture is
+   not re-rendered: the new audio is remuxed onto the rendered video.
+6. **Render** (`tools/render.mjs`). Each frame is drawn at an exact time `t = frame / 30` and screenshotted,
    then piped to ffmpeg (libx264). Frame-exact rendering means no dropped or doubled frames, unlike a live
    screen recording.
 
 To re-make after the site changes: run `capture.mjs` (live site + a local `next start` on port 3100 with the
-test admin login from `.env`), then `music.mjs`, then `render.mjs a …` and `render.mjs b …`. The tools need
+test admin login from `.env`), then `music.mjs`, then `render.mjs a …` and `render.mjs b …`, then `narration.mjs a …` and
+`narration.mjs b …` (needs `edge-tts`, installed with `uv pip install edge-tts`). The tools need
 `playwright` and `ffmpeg-static` installed outside the website project.
 
 ## Where the brief and the real site differ (the video follows the site)

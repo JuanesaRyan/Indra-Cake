@@ -54,3 +54,32 @@ moved prices to round numbers; the brief's example is replaced by the real strik
 
 Original slow piano-and-pad piece synthesised for this video (no third-party recording), in
 Cmaj7 – Am7 – Fmaj7 – G6sus at 60 bpm, faded in and out with the picture.
+
+## Narration (voice-over)
+
+Indonesian female voice, Microsoft `id-ID-GadisNeural` via edge-tts, slightly slowed (-6%) and lowered (-2 Hz) for a calm read. Lines are placed inside their scenes; the music is ducked under the voice with a side-chain compressor and the mix is normalised to -16 LUFS.
+
+### 16:9
+
+```
+0.9–6.6s  Indra Cake. Kue tradisional dengan sentuhan premium.
+7.6–16.6s  Sejak halaman pertama, Indra Cake tampil hangat dan elegan, dengan foto kue yang menggugah.
+17.6–31.4s  Di halaman koleksi, semua produk, ukuran, dan harga terlihat di satu tempat, lengkap dengan harga coret dan pencarian yang mudah.
+32.6–41.6s  Di halaman produk, foto bisa digeser, dan setiap ukuran menampilkan harganya.
+42.6–52.2s  Pesan beberapa produk sekaligus, pilih tanggal dan pengiriman, lalu kirim dalam satu pesan WhatsApp.
+53.0–66.6s  Di balik layar, pemilik mengelola produk, harga, pre-order, uang muka, galeri, dan konten situs sendiri, tanpa menyentuh kode.
+67.6–77.6s  Kenali cerita Indra Cake, lihat galerinya, dan temukan kami di Sidoarjo. Melayani Sidoarjo dan Surabaya.
+78.5–85.4s  Indra Cake. Cita rasa tradisi, penuh keanggunan.
+```
+
+### 9:16
+
+```
+0.3–4.6s  Indra Cake. Kue tradisional premium.
+4.9–10.3s  Tampil elegan, nyaman di ponsel.
+10.8–16.3s  Semua harga terlihat jelas, lengkap dengan harga coret.
+16.8–21.3s  Pilih ukuran dan kemasan favorit Anda.
+21.8–29.8s  Masukkan beberapa produk ke daftar, lalu kirim sekaligus lewat WhatsApp.
+30.3–35.0s  Semua dikelola sendiri dari dasbor.
+35.6–40.4s  Indra Cake. Pesan favorit Anda sekarang.
+```

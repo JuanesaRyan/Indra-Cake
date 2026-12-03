@@ -89,7 +89,7 @@ async function main() {
       slug: "kue-nastar", name: "Kue Nastar", categoryId: cat["kue-nastar"], basePrice: 49999, isFeatured: true, featureTag: "BEST_SELLER" as const, sortOrder: 2,
       shortDescription: "Nastar berisi selai nanas, tersedia 300 gr dan 750 gr.",
       description: "Kue kering lembut berisi selai nanas, dikemas dalam toples. Tersedia dalam dua ukuran untuk disajikan di rumah atau dijadikan bingkisan.",
-      images: ["/images/nastar-pineapple-jam.jpg", "/images/nastar-jars-gold.jpg", "/images/nastar-leaf.jpg"],
+      images: ["/images/nastar-pineapple-jam.jpg", "/images/nastar-jars-gold.jpg", "/images/nastar-leaf.jpg", "/images/nastar-pineapple-tray.jpg", "/images/pineapple-tart-wrapped.jpg"],
       variant: { name: "Kemasan", type: "PACKAGING" as const, options: [["Toples 300 gr", 0], ["Toples 750 gr", 75000]] as [string, number][] },
     },
     {

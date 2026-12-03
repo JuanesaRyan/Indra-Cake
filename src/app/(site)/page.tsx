@@ -14,6 +14,11 @@ export default async function HomePage() {
     getHomepage(), getSettings(), getCategories(), getProducts({ featured: true }), getGallery(), getTestimonials(), getArticles(3),
   ]);
   const wa = whatsappLink(s.whatsappNumber, "Halo Indra Cake, saya ingin melakukan pre-order.");
+  // Columns follow the category count so each row fills the width: 1–4 in one row, then rows of 4 (or 3 when 4 would leave gaps).
+  const n = categories.length;
+  const cols = (n <= 4 ? Math.max(1, n) : n % 4 === 0 ? 4 : 3) as 1 | 2 | 3 | 4;
+  const catGrid = { 1: "", 2: "md:grid-cols-2", 3: "md:grid-cols-3", 4: "md:grid-cols-2 lg:grid-cols-4" }[cols];
+  const catAspect = { 1: "aspect-[16/9]", 2: "aspect-[4/3]", 3: "aspect-[4/5]", 4: "aspect-[3/4]" }[cols];
   const waCustom = whatsappLink(s.whatsappNumber, "Halo Indra Cake, saya ingin menanyakan pesanan khusus.");
 
   return (
@@ -59,12 +64,12 @@ export default async function HomePage() {
             <SplitText className="max-w-xl text-4xl leading-[1.05] md:text-6xl" text="Koleksi kami" />
             <Link href="/collections" className="text-sm font-semibold link-under">Semua produk</Link>
           </div>
-          <div className="mt-14 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+          <div className={`mt-14 grid gap-5 ${catGrid}`}>
             {categories.map((c, i) => (
               <Reveal key={c.id} delay={i * 0.08}>
                 <Link href={`/collections?category=${c.slug}`} className="group block">
-                  <div className={`relative overflow-hidden bg-beige ${i % 2 ? "aspect-[3/4] lg:mt-16" : "aspect-[3/4]"}`}>
-                    {c.imageUrl && <Image src={c.imageUrl} alt={c.name} fill sizes="(min-width:1024px) 25vw, 50vw" className="object-cover transition-transform duration-[1.4s] ease-[var(--ease-soft)] group-hover:scale-[1.04]" />}
+                  <div className={`relative overflow-hidden bg-beige ${catAspect} ${cols >= 3 && i % 2 ? "lg:mt-16" : ""}`}>
+                    {c.imageUrl && <Image src={c.imageUrl} alt={c.name} fill sizes={`(min-width:1024px) ${Math.round(100 / cols)}vw, (min-width:768px) 50vw, 100vw`} className="object-cover transition-transform duration-[1.4s] ease-[var(--ease-soft)] group-hover:scale-[1.04]" />}
                   </div>
                   <h3 className="mt-5 font-display text-3xl">{c.name}</h3>
                   <p className="mt-1 text-sm text-umber">{c._count.products ? `${c._count.products} produk` : "Segera hadir"}</p>

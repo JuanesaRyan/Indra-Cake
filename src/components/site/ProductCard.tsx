@@ -1,11 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
-import { formatRupiah } from "@/lib/po";
+import { Price } from "./Price";
 import { priceRange, type ProductCardData } from "@/lib/data";
 
 const TAG: Record<string, string> = { BEST_SELLER: "Terlaris", SIGNATURE: "Signature", SEASONAL: "Musiman", NEW_ARRIVAL: "Baru" };
 
-export function ProductCard({ product, priority = false, sizes = "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" }: { product: ProductCardData; priority?: boolean; sizes?: string }) {
+export function ProductCard({ product, strikePercent, priority = false, sizes = "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" }: { product: ProductCardData; strikePercent: number; priority?: boolean; sizes?: string }) {
   const { min, max } = priceRange(product);
   const [img, hover] = product.images;
   return (
@@ -27,7 +27,7 @@ export function ProductCard({ product, priority = false, sizes = "(min-width: 10
       <div className="mt-5 flex items-end justify-between gap-4 border-t border-line pt-4">
         <p className="leading-none">
           {min !== max && <span className="mb-1.5 block text-xs text-umber">Mulai dari</span>}
-          <span className="whitespace-nowrap font-display text-3xl tabular-nums md:text-[2.125rem]">{formatRupiah(min)}</span>
+          <Price value={min} strikePercent={strikePercent} className="font-display text-3xl md:text-[2.125rem]" />
         </p>
         <span className="pb-1 text-sm font-semibold link-under">Lihat produk</span>
       </div>

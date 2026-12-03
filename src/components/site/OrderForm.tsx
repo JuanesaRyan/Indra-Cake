@@ -1,13 +1,14 @@
 "use client";
 import { useMemo, useState } from "react";
-import { formatRupiah } from "@/lib/po";
+import { formatRupiah, strikePrice } from "@/lib/po";
+import { Price } from "./Price";
 import { orderList } from "./order/useOrderList";
 
 type Variant = { id: string; name: string; isRequired: boolean; options: { id: string; label: string; priceAdjustment: number }[] };
-type Props = { product: { slug: string; name: string; image?: string; basePrice: number; variants: Variant[] } };
+type Props = { strikePercent: number; product: { slug: string; name: string; image?: string; basePrice: number; variants: Variant[] } };
 
 /** Picks size, quantity and a note for one product, then adds it to the visitor's order list. */
-export function OrderForm({ product }: Props) {
+export function OrderForm({ product, strikePercent }: Props) {
   const variants = product.variants.filter((v) => v.options.length);
   const [picked, setPicked] = useState<Record<string, string>>(() =>
     Object.fromEntries(variants.filter((v) => v.isRequired).map((v) => [v.id, v.options[0].id])),
@@ -41,7 +42,7 @@ export function OrderForm({ product }: Props) {
             )}
             {v.options.map((o) => (
               <OptionChip key={o.id} name={v.id} checked={picked[v.id] === o.id} onChange={() => setPicked((p) => ({ ...p, [v.id]: o.id }))}
-                label={o.label} sub={variants.length === 1 ? formatRupiah(product.basePrice + o.priceAdjustment) : o.priceAdjustment ? `${o.priceAdjustment > 0 ? "+" : "−"}${formatRupiah(Math.abs(o.priceAdjustment))}` : undefined} />
+                label={o.label} strike={variants.length === 1 ? strikePrice(product.basePrice + o.priceAdjustment, strikePercent) : null} sub={variants.length === 1 ? formatRupiah(product.basePrice + o.priceAdjustment) : o.priceAdjustment ? `${o.priceAdjustment > 0 ? "+" : "−"}${formatRupiah(Math.abs(o.priceAdjustment))}` : undefined} />
             ))}
           </div>
         </fieldset>
@@ -65,7 +66,7 @@ export function OrderForm({ product }: Props) {
 
       <div className="flex items-end justify-between gap-4 border-t border-line pt-6">
         <span className="text-sm text-umber">Subtotal</span>
-        <span className="font-display text-5xl tabular-nums" aria-live="polite">{formatRupiah(unitPrice * (qty > 0 ? qty : 0))}</span>
+        <Price value={unitPrice * (qty > 0 ? qty : 0)} strikePercent={strikePercent} className="justify-end font-display text-5xl" />
       </div>
       <button className="btn btn-dark w-full">Tambah ke daftar pesanan</button>
       <p className="text-xs leading-relaxed text-umber">Tambahkan beberapa produk, lalu kirim semuanya sekaligus melalui WhatsApp dari daftar pesanan. Tanggal dan cara pengambilan diisi di sana.</p>
@@ -73,11 +74,11 @@ export function OrderForm({ product }: Props) {
   );
 }
 
-function OptionChip({ name, label, sub, checked, onChange }: { name: string; label: string; sub?: string; checked: boolean; onChange: () => void }) {
+function OptionChip({ name, label, sub, strike, checked, onChange }: { name: string; label: string; sub?: string; strike?: number | null; checked: boolean; onChange: () => void }) {
   return (
     <label className={`cursor-pointer border px-4 py-2.5 text-sm transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-crust ${checked ? "border-cocoa bg-cocoa text-ivory" : "border-line hover:border-cocoa"}`}>
       <input type="radio" name={name} checked={checked} onChange={onChange} className="sr-only" />
-      {label}{sub && <span className={`ml-2 ${checked ? "text-ivory/70" : "text-umber"}`}>{sub}</span>}
+      {label}{strike && <s className={`ml-2 ${checked ? "text-ivory/50" : "text-umber/70"}`}><span className="sr-only">Harga normal </span>{formatRupiah(strike)}</s>}{sub && <span className={`ml-2 ${checked ? "text-ivory/80" : "text-umber"}`}>{sub}</span>}
     </label>
   );
 }

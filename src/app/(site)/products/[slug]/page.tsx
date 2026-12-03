@@ -7,7 +7,7 @@ import { Paragraphs } from "@/components/site/Paragraphs";
 import { ProductGallery } from "@/components/site/ProductGallery";
 import { OrderForm } from "@/components/site/OrderForm";
 import { SplitText } from "@/components/site/SplitText";
-import { formatRupiah } from "@/lib/po";
+import { Price } from "@/components/site/Price";
 
 export async function generateMetadata({ params }: PageProps<"/products/[slug]">): Promise<Metadata> {
   const p = await getProduct((await params).slug);
@@ -39,13 +39,13 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
           <div className="lg:sticky lg:top-28">
             <SplitText as="h1" onLoad delay={0.2} text={p.name} className="text-5xl leading-[1] md:text-6xl" />
             <p className="mt-6 font-display text-4xl tabular-nums md:text-5xl">
-              {min === max ? <span className="whitespace-nowrap">{formatRupiah(min)}</span> : <><span className="whitespace-nowrap">{formatRupiah(min)}</span><span className="text-umber"> – </span><span className="whitespace-nowrap">{formatRupiah(max)}</span></>}
+              {min !== max && <span className="mb-1 block font-sans text-sm text-umber">Mulai dari</span>}<Price value={min} strikePercent={s.strikePercent} />
             </p>
             <p className="mt-4 text-lg text-umber">{p.shortDescription}</p>
             <Paragraphs text={p.description} className="mt-8 text-base text-cocoa/85" />
             <div className="mt-10 border-t border-line pt-8">
               {p.isAvailable ? (
-                <OrderForm product={{ slug: p.slug, name: p.name, image: p.images[0]?.url, basePrice: p.basePrice, variants: p.variants.map((v) => ({ id: v.id, name: v.name, isRequired: v.isRequired, options: v.options.filter((o) => o.isAvailable).map((o) => ({ id: o.id, label: o.label, priceAdjustment: o.priceAdjustment })) })) }} />
+                <OrderForm strikePercent={s.strikePercent} product={{ slug: p.slug, name: p.name, image: p.images[0]?.url, basePrice: p.basePrice, variants: p.variants.map((v) => ({ id: v.id, name: v.name, isRequired: v.isRequired, options: v.options.filter((o) => o.isAvailable).map((o) => ({ id: o.id, label: o.label, priceAdjustment: o.priceAdjustment })) })) }} />
               ) : (
                 <p className="bg-cream p-5 text-sm">Produk ini sedang tidak tersedia untuk pre-order. Hubungi kami melalui WhatsApp untuk jadwal berikutnya.</p>
               )}

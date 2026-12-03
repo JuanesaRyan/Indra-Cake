@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { validatePoDate, buildOrderListMessage, whatsappLink, normalizeWhatsapp, addDays } from "./po";
+import { validatePoDate, buildOrderListMessage, whatsappLink, normalizeWhatsapp, addDays, strikePrice } from "./po";
 
 const w = { minLeadDays: 3, maxLeadDays: 60 };
 test("rejects dates inside the H-3 cutoff", () => {
@@ -36,4 +36,12 @@ test("message lists every product and the total", () => {
   assert.ok(link.startsWith("https://wa.me/6281280147575?text="));
   assert.equal(decodeURIComponent(link.split("text=")[1]), msg);
   assert.equal(normalizeWhatsapp("0812-8014-7575"), "6281280147575");
+});
+
+test("strike price adds the percent and keeps the 999 ending", () => {
+  assert.equal(strikePrice(400000, 25), 500000);
+  assert.equal(strikePrice(399999, 25), 499999);
+  assert.equal(strikePrice(49999, 25), 62999);
+  assert.equal(strikePrice(124999, 25), 156999);
+  assert.equal(strikePrice(49999, 0), null);
 });

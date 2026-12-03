@@ -14,7 +14,7 @@ export const saveSettings = adminAction(async (fd) => {
     businessName: t(80), logoUrl: t(500), whatsappNumber: z.string().regex(/^62\d{8,13}$/, "format 62812…"), address: t(300),
     instagramUrl: z.string().url().nullable(), mapsUrl: z.string().url().nullable(), mapsEmbedQuery: z.string().max(300).nullable(),
     serviceCoverage: t(500), footerDescription: t(300),
-    poMinLeadDays: z.number().int().min(0).max(60), poRecommendedDays: z.number().int().min(0).max(120), poMaxLeadDays: z.number().int().min(1).max(365),
+    poMinLeadDays: z.number().int().min(0).max(60), poRecommendedDays: z.number().int().min(0).max(120), poMaxLeadDays: z.number().int().min(1).max(365), strikePercent: z.number().int().min(0).max(300),
     dpPolicy: t(2000), paymentInstructions: t(2000), deliveryInfo: t(2000), privacyPolicy: t(20000), termsContent: t(20000),
   }).refine((d) => d.poMaxLeadDays > d.poMinLeadDays, { message: "batas maksimum harus lebih besar dari batas minimum", path: ["poMaxLeadDays"] })
     .parse({
@@ -22,7 +22,7 @@ export const saveSettings = adminAction(async (fd) => {
       whatsappNumber: normalizeWhatsapp(str(fd, "whatsappNumber")), address: str(fd, "address"),
       instagramUrl: optStr(fd, "instagramUrl"), mapsUrl: optStr(fd, "mapsUrl"), mapsEmbedQuery: optStr(fd, "mapsEmbedQuery"),
       serviceCoverage: str(fd, "serviceCoverage"), footerDescription: str(fd, "footerDescription"),
-      poMinLeadDays: int(fd, "poMinLeadDays", 3), poRecommendedDays: int(fd, "poRecommendedDays", 7), poMaxLeadDays: int(fd, "poMaxLeadDays", 60),
+      poMinLeadDays: int(fd, "poMinLeadDays", 3), poRecommendedDays: int(fd, "poRecommendedDays", 7), poMaxLeadDays: int(fd, "poMaxLeadDays", 60), strikePercent: int(fd, "strikePercent", 25),
       dpPolicy: str(fd, "dpPolicy"), paymentInstructions: str(fd, "paymentInstructions"), deliveryInfo: str(fd, "deliveryInfo"),
       privacyPolicy: str(fd, "privacyPolicy"), termsContent: str(fd, "termsContent"),
     });

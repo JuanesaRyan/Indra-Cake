@@ -251,6 +251,8 @@ model BusinessSettings {
   poMinLeadDays       Int      @default(3)
   poMaxLeadDays       Int      @default(60)
   poRecommendedDays   Int      @default(7)
+  /// Struck-through "normal" price = real price + this percent, rounded up; 0 hides it.
+  strikePercent       Int      @default(25)
   dpPolicy            String
   paymentInstructions String
   deliveryInfo        String

@@ -82,3 +82,10 @@ export function whatsappLink(number: string, message?: string): string {
   const base = `https://wa.me/${normalizeWhatsapp(number)}`;
   return message ? `${base}?text=${encodeURIComponent(message)}` : base;
 }
+
+/** The struck-through "normal" price shown next to a real price: +percent, rounded up to the thousand, keeping a ...999 ending. */
+export function strikePrice(price: number, percent: number): number | null {
+  if (!percent || percent <= 0 || price <= 0) return null;
+  const rounded = Math.ceil((price * (100 + percent)) / 100 / 1000) * 1000;
+  return price % 1000 === 999 ? rounded - 1 : rounded;
+}

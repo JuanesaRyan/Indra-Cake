@@ -34,6 +34,8 @@ export default async function SettingsPage() {
                 <Input label="Batas pesan paling lambat (H-…)" name="poMinLeadDays" type="number" min={0} defaultValue={s.poMinLeadDays} hint="Tanggal lebih dekat dari ini ditolak di form pesanan." />
                 <Input label="Saran pesan (H-…)" name="poRecommendedDays" type="number" min={0} defaultValue={s.poRecommendedDays} />
                 <Input label="Paling jauh dipesan (hari ke depan)" name="poMaxLeadDays" type="number" min={1} defaultValue={s.poMaxLeadDays} />
+                <Input label="Harga coret: naikkan (%)" name="strikePercent" type="number" min={0} max={300} defaultValue={s.strikePercent}
+                  hint="Harga coret = harga jual + persen ini. Contoh 25: Rp 400.000 tampil dengan coretan Rp 500.000. Isi 0 untuk mematikan." />
               </div>
             </Card>
             <Card title="DP, pembayaran & pengiriman">

@@ -104,7 +104,7 @@ export default async function HomePage() {
         <section className="container-x py-24 md:py-36">
           <SplitText className="text-4xl leading-[1.05] md:text-6xl" text="Pilihan untuk dipesan" />
           <div className="mt-14 grid gap-x-8 gap-y-16 sm:grid-cols-2 lg:grid-cols-3">
-            {featured.map((p) => <ProductCard key={p.id} product={p} />)}
+            {featured.map((p) => <ProductCard key={p.id} product={p} strikePercent={s.strikePercent} />)}
           </div>
         </section>
       )}

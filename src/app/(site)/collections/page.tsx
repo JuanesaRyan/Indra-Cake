@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getCategories, getProducts } from "@/lib/data";
+import { getCategories, getProducts, getSettings } from "@/lib/data";
 import { PageIntro } from "@/components/site/PageIntro";
 import { ProductCard } from "@/components/site/ProductCard";
 
@@ -14,7 +14,7 @@ export default async function CollectionsPage({ searchParams }: PageProps<"/coll
   const sp = await searchParams;
   const category = typeof sp.category === "string" ? sp.category : undefined;
   const q = typeof sp.q === "string" ? sp.q.slice(0, 80) : undefined;
-  const [categories, products] = await Promise.all([getCategories(), getProducts({ category, q })]);
+  const [categories, products, settings] = await Promise.all([getCategories(), getProducts({ category, q }), getSettings()]);
   const active = categories.find((c) => c.slug === category);
 
   const href = (slug?: string) => {
@@ -49,7 +49,7 @@ export default async function CollectionsPage({ searchParams }: PageProps<"/coll
         </div>
         {products.length ? (
           <div className="grid gap-x-8 gap-y-16 py-14 sm:grid-cols-2 lg:grid-cols-3">
-            {products.map((p, i) => <ProductCard key={p.id} product={p} priority={i < 3} />)}
+            {products.map((p, i) => <ProductCard key={p.id} product={p} strikePercent={settings.strikePercent} priority={i < 3} />)}
           </div>
         ) : (
           <div className="py-24 text-center">

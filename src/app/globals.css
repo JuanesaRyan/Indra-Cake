@@ -1,0 +1,60 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ivory: #f8f4ec;
+  --color-cream: #eae0d2;
+  --color-beige: #cdbba6;
+  --color-umber: #9b795e;
+  --color-cocoa: #49392d;
+  --color-crust: #6b4a2b;
+  --color-line: #ddd0bf;
+  --font-display: var(--font-cormorant), "Times New Roman", serif;
+  --font-sans: var(--font-manrope), system-ui, sans-serif;
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body { background: var(--color-ivory); color: var(--color-cocoa); font-family: var(--font-sans); }
+  h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 500; letter-spacing: -0.01em; text-wrap: balance; }
+  p { text-wrap: pretty; }
+  ::selection { background: var(--color-beige); color: var(--color-cocoa); }
+  :focus-visible { outline: 2px solid var(--color-crust); outline-offset: 3px; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+}
+
+@layer components {
+  .container-x { margin-inline: auto; width: 100%; max-width: 88rem; padding-inline: 1.25rem; }
+  @media (min-width: 768px) { .container-x { padding-inline: 2.5rem; } }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: .6rem; min-height: 3rem; padding: 0 1.75rem;
+    font-size: .875rem; font-weight: 600; letter-spacing: .02em; transition: background-color .4s var(--ease-soft), color .4s var(--ease-soft), border-color .4s var(--ease-soft); }
+  .btn-dark { background: var(--color-cocoa); color: var(--color-ivory); }
+  .btn-dark:hover { background: var(--color-crust); }
+  .btn-line { border: 1px solid var(--color-cocoa); color: var(--color-cocoa); }
+  .btn-line:hover { background: var(--color-cocoa); color: var(--color-ivory); }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+
+  .link-under { background-image: linear-gradient(currentColor, currentColor); background-size: 0% 1px; background-repeat: no-repeat;
+    background-position: 0 100%; transition: background-size .5s var(--ease-soft); }
+  .link-under:hover { background-size: 100% 1px; }
+
+  /* Layered stripes that echo a cut of lapis legit; used as the brand's structural divider. */
+  .lapis-rule { display: grid; gap: 3px; }
+  .lapis-rule > span { display: block; height: 1px; background: var(--color-umber); }
+  .lapis-rule > span:nth-child(2n) { height: 2px; background: var(--color-cocoa); opacity: .8; }
+  .lapis-rule > span:nth-child(3n) { background: var(--color-beige); }
+
+  .field { width: 100%; background: transparent; border: 0; border-bottom: 1px solid var(--color-beige); padding: .75rem 0; font-size: 1rem; color: var(--color-cocoa); border-radius: 0; }
+  .field:focus { outline: none; border-color: var(--color-cocoa); }
+  .label { display: block; font-size: .8125rem; color: var(--color-umber); margin-bottom: .25rem; }
+
+  .prose-ic p { margin-bottom: 1.25em; line-height: 1.8; }
+  .prose-ic p:last-child { margin-bottom: 0; }
+}
+
+.hero-img { animation: hero-settle 1.8s var(--ease-soft) both; }
+@keyframes hero-settle { from { transform: scale(1.08); opacity: 0; } to { transform: scale(1); opacity: 1; } }

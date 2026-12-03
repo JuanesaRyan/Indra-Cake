@@ -1,5 +1,6 @@
 "use client";
-import { startTransition, useActionState, useEffect, useRef } from "react";
+import { startTransition, useActionState, useEffect, useRef, useState } from "react";
+import { shrinkFormImages } from "./shrinkImage";
 import type { ActionState } from "@/lib/admin-action";
 
 type Props = {
@@ -15,18 +16,21 @@ type Props = {
 export function ActionForm({ action, children, className = "", submitLabel = "Simpan", resetOnSuccess, inline, confirmText }: Props) {
   const [state, formAction, pending] = useActionState(action, null);
   const ref = useRef<HTMLFormElement>(null);
+  const [preparing, setPreparing] = useState(false);
   useEffect(() => { if (state?.ok && resetOnSuccess) ref.current?.reset(); }, [state, resetOnSuccess]);
   return (
-    <form ref={ref} className={className} onSubmit={(e) => {
+    <form ref={ref} className={className} onSubmit={async (e) => {
       // Submit manually so React does not reset the fields when the server returns a validation error.
       e.preventDefault();
       if (confirmText && !confirm(confirmText)) return;
-      const fd = new FormData(e.currentTarget, (e.nativeEvent as SubmitEvent).submitter);
+      const raw = new FormData(e.currentTarget, (e.nativeEvent as SubmitEvent).submitter);
+      setPreparing(true);
+      const fd = await shrinkFormImages(raw).finally(() => setPreparing(false));
       startTransition(() => formAction(fd));
     }}>
       {children}
       <div className={`flex flex-wrap items-center gap-3 ${inline ? "" : "mt-6"}`}>
-        <button className="btn btn-dark !min-h-10 !px-5" disabled={pending}>{pending ? "Menyimpan…" : submitLabel}</button>
+        <button className="btn btn-dark !min-h-10 !px-5" disabled={pending || preparing}>{preparing ? "Menyiapkan foto…" : pending ? "Menyimpan…" : submitLabel}</button>
         <p aria-live="polite" className={`text-sm ${state?.error ? "text-red-800" : "text-emerald-800"}`}>{state?.error ?? state?.ok ?? ""}</p>
       </div>
     </form>

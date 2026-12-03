@@ -14,7 +14,7 @@ Tidak ada keranjang, akun pelanggan, atau payment gateway. Semua pesanan bersifa
 | SEO | Metadata per halaman, canonical, Open Graph, `sitemap.xml`, `robots.txt`, JSON-LD `Bakery`, `Product`, `FAQPage` |
 | Keamanan | Bcrypt, sesi JWT di cookie `httpOnly`, semua aksi admin dicek di server, validasi Zod, rate limit login, validasi tipe & ukuran gambar |
 
-**Stack:** Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · Motion · Prisma 6 · PostgreSQL · Cloudinary
+**Stack:** Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · Motion · Prisma 6 · PostgreSQL · Vercel Blob
 
 ## Menjalankan secara lokal
 
@@ -43,7 +43,7 @@ npm run build     # build produksi
 
 1. Buat database PostgreSQL terkelola (mis. Neon, Supabase, atau Prisma Postgres lewat Vercel Marketplace).
 2. Impor repo ini di Vercel. Framework terdeteksi otomatis sebagai Next.js.
-3. Isi Environment Variables di Vercel: `DATABASE_URL` (otomatis bila database dibuat lewat tab Storage), `AUTH_SECRET`, `NEXT_PUBLIC_SITE_URL`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, dan `CLOUDINARY_*`.
+3. Isi Environment Variables di Vercel: `DATABASE_URL` (otomatis bila database dibuat lewat tab Storage), `AUTH_SECRET`, `NEXT_PUBLIC_SITE_URL`, `ADMIN_EMAIL`, dan `ADMIN_PASSWORD`. Hubungkan **Vercel Blob** (tab Storage) untuk unggah foto; variabel `BLOB_READ_WRITE_TOKEN` terisi otomatis.
 4. Deploy. Script `vercel-build` otomatis menjalankan `prisma migrate deploy` dan seed (aman diulang: data yang sudah ada tidak ditimpa, akun admin hanya dibuat bila belum ada).
 5. Masuk ke `/admin` dengan akun pemilik, lalu ganti kata sandi di **Pengaturan**.
 
@@ -52,7 +52,7 @@ npm run build     # build produksi
 | Layanan | Variabel | Tanpa kredensial |
 | --- | --- | --- |
 | PostgreSQL | `DATABASE_URL` | Situs tidak bisa berjalan |
-| Cloudinary (unggah gambar) | `CLOUDINARY_*` | Unggahan disimpan di `/public/uploads` saat lokal; di Vercel unggahan ditolak dengan pesan yang jelas. Gambar tetap bisa diisi lewat URL. |
+| Vercel Blob (unggah foto) | `BLOB_READ_WRITE_TOKEN` | Unggahan disimpan di `/public/uploads` saat lokal; di Vercel unggahan ditolak dengan pesan yang jelas. Foto dari HP otomatis diperkecil di browser sebelum diunggah. |
 | Domain | `NEXT_PUBLIC_SITE_URL` | Canonical dan sitemap memakai `http://localhost:3000` |
 
 ## Catatan konten
@@ -61,7 +61,7 @@ npm run build     # build produksi
 - Teks bertanda **`[LENGKAPI]`** adalah isian sementara (kebijakan DP, cerita brand, kebijakan privasi, syarat & ketentuan). Ganti di dasbor.
 - Satu artikel jurnal berlabel **`[CONTOH]`** dibuat sebagai draf dan tidak tampil di situs.
 - Testimoni sengaja kosong. Tambahkan hanya ulasan asli pelanggan.
-- Kategori **Khas Bangka Belitung** belum berisi produk (tampil "Segera hadir") sampai produk dan harganya ditambahkan.
+- Harga memakai pola Rp 49.999 / Rp 124.999 / Rp 399.999 (permintaan pemilik).
 - Foto berasal dari pemilik. Beberapa foto contoh yang diberikan bertanda air situs lain dan tidak dipakai. Beberapa foto lain tampak seperti foto stok/AI; ganti dengan foto produk asli bila tersedia.
 
 ## Struktur
@@ -79,5 +79,5 @@ src/lib/upload.ts    validasi dan penyimpanan gambar
 ## Batasan yang diketahui
 
 - Rate limit login disimpan di memori per instance. Untuk banyak instance, pindahkan ke Redis/Upstash.
-- Ukuran unggahan maksimal 4 MB per gambar (batas body Vercel 4,5 MB per permintaan). Unggah beberapa foto produk besar dalam beberapa kali simpan.
+- Ukuran unggahan maksimal 4 MB per gambar setelah diperkecil (batas body Vercel 4,5 MB per permintaan).
 - Semua halaman publik dirender dinamis agar perubahan dari dasbor langsung tampil.

@@ -27,5 +27,5 @@ await sharp(data, { raw: info }).resize(600).png().toFile("public/images/logo.pn
 // Light (ivory) variant for dark backgrounds
 for (let i = 0; i < data.length; i += 4) { data[i] = 0xf8; data[i + 1] = 0xf4; data[i + 2] = 0xec; }
 await sharp(data, { raw: info }).resize(600).png().toFile("public/images/logo-light.png");
-await sharp(`public/images/logo.png`).resize(256).png().toFile("src/app/icon.png");
+await sharp(`public/images/logo.png`).resize(256).png().toFile("app/icon.png");
 console.log("done");

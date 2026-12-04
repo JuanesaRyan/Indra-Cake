@@ -2,7 +2,7 @@
 // Usage: node render.mjs <a|b> <out.mp4> [stillsAtSeconds,comma,separated]
 import { chromium } from "playwright";
 import { spawn } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import ffmpeg from "ffmpeg-static";

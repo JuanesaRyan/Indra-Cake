@@ -7,12 +7,12 @@
     "build": "prisma generate && next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "tsx --test src/lib/*.test.ts",
+    "test": "tsx --test backend/lib/*.test.ts",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
-    "db:seed": "tsx --env-file-if-exists=.env prisma/seed.ts",
+    "db:seed": "tsx --env-file-if-exists=.env database/seed.ts",
     "postinstall": "prisma generate",
-    "vercel-build": "prisma generate && prisma migrate deploy && tsx prisma/seed.ts && next build"
+    "vercel-build": "prisma generate && prisma migrate deploy && tsx database/seed.ts && next build"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",
@@ -41,6 +41,7 @@
     "typescript": "^5"
   },
   "prisma": {
-    "seed": "tsx --env-file-if-exists=.env prisma/seed.ts"
+    "schema": "database/schema.prisma",
+    "seed": "tsx --env-file-if-exists=.env database/seed.ts"
   }
 }

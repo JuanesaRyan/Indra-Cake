@@ -67,13 +67,18 @@ npm run build     # build produksi
 ## Struktur
 
 ```
-prisma/              skema, migrasi, seed
-src/app/(site)/      halaman publik
-src/app/admin/       login dan dasbor (semua aksi di actions.ts per bagian)
-src/components/      komponen situs dan admin
-src/lib/po.ts        aturan pre-order + pembuat pesan WhatsApp (diuji di po.test.ts)
-src/lib/auth.ts      sesi admin
-src/lib/upload.ts    validasi dan penyimpanan gambar
+database/            skema Prisma, migrasi, dan data awal (seed)
+backend/
+  lib/               logika server: koneksi database, sesi admin, unggah foto, pencarian,
+                     aturan pre-order dan pesan WhatsApp (diuji di *.test.ts)
+  actions/           server actions dasbor admin (produk, PO, galeri, pengaturan, login, ...)
+frontend/
+  components/site/   komponen situs publik (header, kartu produk, daftar pesanan, animasi)
+  components/admin/  komponen dasbor admin (form, editor produk dan PO)
+  styles/            CSS global dan token warna
+app/                 rute Next.js: halaman publik di (site)/, dasbor di admin/ (menghubungkan frontend ke backend)
+public/images/       foto produk dan logo
+demo-video/          video demo, storyboard, dan skrip pembuatnya
 ```
 
 ## Batasan yang diketahui

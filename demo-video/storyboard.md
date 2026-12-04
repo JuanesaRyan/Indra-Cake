@@ -55,31 +55,3 @@ moved prices to round numbers; the brief's example is replaced by the real strik
 Original slow piano-and-pad piece synthesised for this video (no third-party recording), in
 Cmaj7 – Am7 – Fmaj7 – G6sus at 60 bpm, faded in and out with the picture.
 
-## Narration (voice-over)
-
-English, British female voice (Kokoro `bf_emma`, the local voice model used by the video-demo skill), read slowly (speed 0.82) for a calm, premium tone. Music is ducked under the voice; mix at -16 LUFS.
-
-### 16:9
-
-```
-0.9–6.6s  Indra Cake. Traditional cakes and cookies, with a touch of luxury.
-7.6–16.6s  From the very first page, the website feels warm and elegant, led by beautiful photography.
-17.6–31.4s  The collection brings every product, size and price together in one place, with clear strike-through pricing and effortless search.
-32.6–41.6s  Each product page lets you swipe through the photos, and shows the price of every size.
-42.6–52.2s  Order several treats at once. Choose your date and delivery, then send everything in a single WhatsApp message.
-53.0–66.6s  Behind the scenes, the owner manages products, prices, pre-orders, deposits, the gallery and the homepage, without touching a line of code.
-67.6–77.6s  Discover the story, explore the gallery, and find us in Sidoarjo, serving Sidoarjo and Surabaya.
-78.5–85.4s  Indra Cake. A taste of tradition, crafted with elegance.
-```
-
-### 9:16
-
-```
-0.3–4.6s  Indra Cake. Premium traditional cakes.
-4.9–10.3s  Elegant, and made for your phone.
-10.8–16.3s  Every price is clear, with strike-through pricing.
-16.8–21.3s  Choose your favourite size and packaging.
-21.8–29.8s  Add several treats to your list, and send them all at once on WhatsApp.
-30.3–35.0s  All managed from one simple dashboard.
-35.6–40.4s  Indra Cake. A taste of tradition.
-```
